@@ -2837,8 +2837,9 @@ function planAll(){const taken={};
   /* v23.16 automatic batch: a cake is skipped on a prep day only when, at every place, the shelf after the transfers (target - fresh) covers the forecast sales + buffer and is at least half of the counter number, and no online order needs it. Any doubt = made. */
   const SKIP={};
   if(AUTO_BATCH){
-    const shelfOk=l=>{ const tg=l.target||0, have=tg-(l.fresh||0), nd=Math.max(Math.ceil((l.demand||0)*(1+(l.buffer||0))),(l.good&&(l.demand||0)>0)?Math.ceil(l.demand)+1:0); return tg>0&&have>=nd&&have>=Math.ceil(0.5*(l.counter||0)); };
-    for(const pl of plans) for(const l of pl.lines){ if(!(l.fresh>0)||!autoOn(l.productId)) continue; const k=pl.prepDate+"|"+l.productId; if(SKIP[k]===undefined) SKIP[k]=true; if(!shelfOk(l)) SKIP[k]=false; }
+    const SOH={}, soOf=(pid,id)=>{ try{ if(!SOH[pid]) SOH[pid]=salesHistory(pid,14); return (SOH[pid][id]||[]).filter(x=>x.stockout).length; }catch(e){ return 1; } };
+    const shelfOk=(pl,l)=>{ const tg=l.target||0, have=tg-(l.fresh||0), nd=Math.max(Math.ceil((l.demand||0)*(1+(l.buffer||0))),(l.good&&(l.demand||0)>0)?Math.ceil(l.demand)+1:0), so=soOf(pl.pid,l.productId), req=so>0?Math.max(nd+2,Math.ceil(nd*1.5)):Math.max(nd+1,Math.ceil(nd*1.25)); return tg>0&&have>=req&&have>=Math.ceil(0.5*(l.counter||0)); };
+    for(const pl of plans) for(const l of pl.lines){ if(!(l.fresh>0)||!autoOn(l.productId)) continue; const k=pl.prepDate+"|"+l.productId; if(SKIP[k]===undefined) SKIP[k]=true; if(!shelfOk(pl,l)) SKIP[k]=false; }
     if(hqPl) for(const l of Object.values(ordLines)){ if(l.fresh>0&&autoOn(l.productId)) SKIP[hqPl.prepDate+"|"+l.productId]=false; }
     for(const pl of plans) for(const l of pl.lines){ if(!(l.fresh>0)||SKIP[pl.prepDate+"|"+l.productId]!==true) continue; l.skipCut=l.fresh; l.fresh=0; l.autoSkip=true; (l.notes||(l.notes=[])).push(`no job today: ${(l.target||0)-l.skipCut} on the shelf covers the forecast (${Math.ceil((l.demand||0)*(1+(l.buffer||0)))} needed), ${l.skipCut} under the counter number`); }
   }
