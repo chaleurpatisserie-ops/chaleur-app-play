@@ -103,6 +103,22 @@ async function load(fn,a,draw){
 function speed(){const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
 
 let CAT=null, ME=null;
+/* ---------- saving (phase 3): the same Apps Script save functions the current app uses, so the rules stay the same ---------- */
+async function save(fn,...args){
+  const s=session(); if(!s){signin("Please sign in again.");throw new Error("signin");}
+  try{ return await gas(fn,[s.t,...args]); }
+  catch(e){ if(/sign in again|expired/i.test(e.message||"")){ localStorage.removeItem(K); sessionStorage.removeItem(K); signin(e.message); } throw e; }
+}
+function toast(msg,bad){ let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);}
+  t.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:30;padding:12px 14px;border-radius:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);"+(bad?"background:#fde2df;color:#b42318":"background:#dff1e5;color:#2f7d4f");
+  t.textContent=msg; clearTimeout(t._h); t._h=setTimeout(()=>t.remove(),4500); }
+/* golden rule: when the app stops someone with a question, give two ready answers */
+function ask(q,a1,a2){ return new Promise(res=>{ const w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+  w.innerHTML=`<div class="card" style="width:100%;max-width:520px"><h2>${esc(q)}</h2><p><button id="a1" style="width:100%">${esc(a1)}</button></p><p><button id="a2" class="btn ghost" style="width:100%">${esc(a2)}</button></p></div>`;
+  document.body.appendChild(w); w.querySelector("#a1").onclick=()=>{w.remove();res(1)}; w.querySelector("#a2").onclick=()=>{w.remove();res(2)}; }); }
+const nonce=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+async function fresh(fn,a,draw){ try{ draw(await api(fn,a),false); speed(); }catch(e){ toast(e.message,true); } }
 const pname=id=>{const p=CAT&&CAT.products.find(x=>x.id===id);return p?p.name:id};
 const plName=id=>{const p=CAT&&CAT.places.find(x=>x.id===id);return p?p.name:id};
 
@@ -144,10 +160,36 @@ function prep(date){
       <table><tr><th>Cake</th><th>Need</th><th>Make</th><th>Made</th>${d.cols.map(c=>`<th>${esc(c.code)}</th>`).join("")}</tr>
       ${d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.req??""}</td><td><b>${r.make??""}</b></td><td>${r.made==null?"":(+r.made<+r.make?`<span style="color:var(--bad)">${r.made}</span>`:r.made)}</td>${d.cols.map(c=>`<td>${r.place[c.pid]??""}</td>`).join("")}</tr>`).join("")}
       <tr><th>Total</th><th>${tot("req")}</th><th>${tot("make")}</th><th>${tot("made")}</th>${d.cols.map(c=>`<th>${d.rows.reduce((s,r)=>s+(+r.place[c.pid]||0),0)}</th>`).join("")}</tr></table>
-      <p><a class="btn ghost" href="kitchen.html">Edit in the current app</a></p></div>`;
+      ${d.made?`<p class="sub">Made report sent by ${esc(d.made.by)} at ${tm(d.made.at)}${d.made.src==="typed"?" (typed)":""}</p>`:""}
+      <p><button id="me">${d.made?"Change Made numbers":"Enter Made numbers"}</button></p></div>`;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>prep(b.dataset.d));
+    $("#me").onclick=()=>madeForm(d);
   });
 }
+function madeForm(d){
+  const v=id=>{const m=d.made&&d.made.vals; if(m&&m[id]!=null)return m[id]; const r=d.rows.find(x=>x.id===id); return r&&r.made!=null?r.made:"";};
+  $("#main").innerHTML=`<div class="card"><h2>${T("Made today · "+fmtD(d.date),"Siap dibuat hari ini","今天做好的数量")}</h2>
+    <div class="sub">${T("Leave blank if none were made (counts as 0).","Biarkan kosong jika tiada (dikira 0).","没做就留空（算 0）。")}</div>
+    ${d.rows.map(r=>`<div class="row"><div class="n"><b>${esc(r.name)}</b><div class="sub">To make ${r.make??0}</div></div>
+      <input data-id="${esc(r.id)}" type="number" inputmode="numeric" min="0" style="width:84px;margin:0;text-align:right" value="${esc(v(r.id))}"></div>`).join("")}
+    <label>${T("Note (optional)","Nota","备注")}<input id="mnote" type="text"></label>
+    <p><button id="msend" style="width:100%">${T("Send Made numbers","Hantar","提交")}</button></p>
+    <p><button id="mback" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+  $("#mback").onclick=()=>prep(d.date);
+  const send=async(replace)=>{
+    const made={}; document.querySelectorAll("input[data-id]").forEach(i=>{made[i.dataset.id]=+i.value||0;});
+    const body={date:d.date,nonce:nonce(),note:$("#mnote").value.trim(),seen:(d.made&&d.made.id)||"",made,notes:(d.made&&d.made.notes)||{},
+      rows:d.rows.map(r=>({id:r.id,toMake:+r.make||0})),photo:{},src:"typed"}; if(replace) body.replace=true;
+    const b=$("#msend"); b.disabled=true; b.textContent="Sending…";
+    try{ await save("hqSubmitPart","opening","prep",body); toast("Made numbers saved."); prepFresh(d.date); }
+    catch(e){ b.disabled=false; b.textContent="Send Made numbers";
+      const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
+      if(m){ const c=await ask(`Someone already sent Made numbers${m[1]?" ("+m[1]+")":""}. What should happen?`,"Replace them with mine","Keep theirs, don't send mine"); if(c===1) return send(true); return prep(d.date); }
+      if(e.message!=="signin") toast(e.message,true); }
+  };
+  $("#msend").onclick=()=>send(false);
+}
+function prepFresh(date){ fresh("prep",date?{date}:{},()=>prep(date)); }
 
 function delivery(date){
   $("#ttl").textContent="Delivery";
@@ -157,13 +199,50 @@ function delivery(date){
   load("deliveries",{date:cur},d=>{
     $("#main").innerHTML=`<div class="seg">${days.map(x=>`<button class="${x===cur?"on":""}" data-d="${x}">${fmtD(x)}</button>`).join("")}</div>
     ${d.dos.length?d.dos.map(o=>`<div class="card"><h2>${esc(plName(o.pid))} · ${esc(o.no||"draft")}</h2>
-      <div class="sub">${esc(o.status)}${o.note?" · "+esc(o.note):""}</div>
+      <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${esc(o.status)}</span>${o.checkedBy?" · checked by "+esc(o.checkedBy)+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
+      ${o.note?`<div class="sub">${esc(o.note)}</div>`:""}
+      ${o.status!=="delivered"?`<p class="row" style="gap:6px;border:0"><button class="btn ghost" data-ck="${esc(o.id)}">${T("Check colours","Semak warna","核对颜色")}</button><button data-dl="${esc(o.id)}">${T("Delivered","Sudah hantar","已送达")}</button></p>`:""}
       ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}</div><b>${l.qty}</b>${l.accepted!=null&&l.accepted!==l.qty?` <span class="pill warn">got ${l.accepted}</span>`:""}</div>`).join("")}
       <div class="sub" style="margin-top:6px">${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes</div></div>`).join("")
      :`<div class="card">${T("No delivery orders for this day.","Tiada pesanan hantar.","当天没有送货单。")}</div>`}
     <p><a class="btn ghost" href="kitchen.html">Check & deliver in the current app</a></p>`;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>delivery(b.dataset.d));
+    document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>checkForm(d.dos.find(o=>o.id===b.dataset.ck),cur));
+    document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.find(o=>o.id===b.dataset.dl),cur));
   });
+}
+const COLOURS=["RED","ORANGE","YELLOW","GREEN","BLUE","PURPLE","BLACK","PINK","WHITE","BROWN"];
+function checkForm(o,date){
+  const rows=o.lines.map(l=>({productId:l.id,colour:l.colour,qty:+l.qty||0}));
+  const draw=()=>{ $("#main").innerHTML=`<div class="card"><h2>${T("Check colours · "+(o.no||""),"Semak warna","核对颜色")}</h2>
+    <div class="sub">${T("Match each cake to the sticker colour in the box.","Padankan warna pelekat.","按贴纸颜色核对。")}</div>
+    ${rows.map((r,i)=>`<div class="row"><div class="n"><b>${esc(pname(r.productId))}</b>
+      <select data-c="${i}" style="margin:4px 0 0">${COLOURS.map(c=>`<option ${c===String(r.colour).toUpperCase()?"selected":""}>${c}</option>`).join("")}</select></div>
+      <button class="btn ghost" data-q="${i}|-1">−</button><b style="min-width:26px;text-align:center">${r.qty}</b><button class="btn ghost" data-q="${i}|1">+</button></div>`).join("")}
+    <p><button id="cks" style="width:100%">Save check</button></p><p><button id="ckb" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+    document.querySelectorAll("[data-c]").forEach(x=>x.onchange=()=>{rows[+x.dataset.c].colour=x.value;});
+    document.querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{const [i,n]=x.dataset.q.split("|").map(Number); rows[i].qty=Math.max(0,rows[i].qty+n); draw();});
+    $("#ckb").onclick=()=>delivery(date);
+    $("#cks").onclick=async()=>{ const b=$("#cks"); b.disabled=true; b.textContent="Saving…";
+      try{ const r=await save("hqDoCheck",o.id,rows); toast((r&&r.msg)||"Check saved."); fresh("deliveries",{date},()=>delivery(date)); }
+      catch(e){ b.disabled=false; b.textContent="Save check"; if(e.message!=="signin") toast(e.message,true); } };
+  }; draw();
+}
+function deliverForm(o,date){
+  const acc={}; o.lines.forEach(l=>{acc[l.id+"|"+l.colour]=+l.qty||0;});
+  $("#main").innerHTML=`<div class="card"><h2>${T("Delivered · "+(o.no||""),"Sudah hantar","已送达")}</h2>
+    <div class="sub">${T("How many did the outlet take? Change only if different.","Berapa yang diterima?","门店收了多少？")}</div>
+    ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}<div class="sub">Sent ${l.qty}</div></div>
+      <input data-a="${esc(l.id+"|"+l.colour)}" type="number" inputmode="numeric" min="0" max="${l.qty}" value="${l.qty}" style="width:84px;margin:0;text-align:right"></div>`).join("")}
+    <label>${T("Note (optional)","Nota","备注")}<input id="dln" type="text"></label>
+    <p><button id="dls" style="width:100%">${T("Save delivery","Simpan","保存")}</button></p><p><button id="dlb" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+  $("#dlb").onclick=()=>delivery(date);
+  $("#dls").onclick=async()=>{ document.querySelectorAll("[data-a]").forEach(i=>{acc[i.dataset.a]=Math.max(0,+i.value||0);});
+    const short=o.lines.some(l=>acc[l.id+"|"+l.colour]<(+l.qty||0));
+    if(short){ const c=await ask("Some cakes were not taken. Save it like this?","Yes, save what they took","No, let me fix the numbers"); if(c===2) return; }
+    const b=$("#dls"); b.disabled=true; b.textContent="Saving…";
+    try{ const r=await save("hqDoDeliver",o.id,acc,$("#dln").value.trim()); toast((r&&r.msg)||"Delivery saved."); fresh("deliveries",{date},()=>delivery(date)); }
+    catch(e){ b.disabled=false; b.textContent="Save delivery"; if(e.message!=="signin") toast(e.message,true); } };
 }
 
 function outlets(pid,date){
