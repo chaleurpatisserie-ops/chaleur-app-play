@@ -219,9 +219,9 @@ function today(){
         ${J.tasks&&J.tasks.length?`<h3>Special tasks</h3>${J.tasks.map(t=>`<div class="row"><div class="n"><b>${esc(t.title)}</b><div class="sub">${esc(t.detail)}${t.date?" · due "+fmtD(t.date):""}</div></div></div>`).join("")}`:""}</div>`; })():""}
     ${d.me.office?`<div class="card" id="needT"><div class="skel"></div></div>`:""}
     <div class="card" id="bekuT"><div class="skel"></div></div>
-    <div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
+    ${d.me.office?"":`<div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
-      <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">See the counts</a></p></div>
+      <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">See the counts</a></p></div>`}
     <div class="sub" style="text-align:center">Updated ${tm(d.synced)} · refreshes every 5 min</div>`;
     bekuCard("bekuT",true); if(d.me.office) needCard("needT");
   });
@@ -410,6 +410,7 @@ function calendar(){
       .filter(l=>l.to>=today&&l.status!=="cancelled"&&l.status!=="rejected").sort((a,b)=>String(a.from).localeCompare(b.from));
     const stP=st=>st==="approved"?`<span class="pill ok">Approved</span>`:st==="pending"||st==="team"||st==="ready"?`<span class="pill warn">Waiting</span>`:`<span class="pill">${esc(st||"")}</span>`;
     $("#main").innerHTML=`
+    <div class="card" id="lvAct"><div class="skel"></div><div class="sub">${T("Checking leave that needs your answer…","Menyemak cuti…","正在检查请假…")}</div></div>
     <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}
       <div class="sub">1 to 3 days in a row. Your team and Alfred see it at once.</div>
       <p><button id="lv">Apply for leave</button></p></div>
@@ -420,10 +421,35 @@ function calendar(){
       <div class="sub">M = morning · P = production · F = full day</div>`:`<div class="sub">No week set yet.</div>`}</div>
     <div class="card"><h2>${T("Holidays this month","Cuti umum","公共假期")}</h2>
       ${d.holidays.length?d.holidays.map(h=>`<div class="row"><div class="n">${esc(h.name)}<div class="sub">${esc(h.region)} · ${esc(h.type)}</div></div><span class="pill">${fmtD(h.date)}</span></div>`).join(""):`<div class="sub">None.</div>`}</div>
-    <p><a class="btn ghost" href="${OLD}#cal">Votes, approvals and day changes (current app)</a></p>`;
-    $("#lv").onclick=leaveForm;
+    <p><a class="btn ghost" href="${OLD}#cal">Plan the week or change a day (previous app)</a></p>`;
+    $("#lv").onclick=leaveForm; leaveActions();
   });
 }
+/* leave answers inside the new app: the team agrees, Alfred / Joscelyn approve, you can cancel your own. Same Apps Script rules (calInfo, calLeaveVote, calLeaveDecide, calLeaveCancel). */
+const rangeTxt=(f,t)=>fmtD(f)+(t&&t!==f?" – "+fmtD(t):"");
+async function leaveActions(){ const el=$("#lvAct"); if(!el) return; let C;
+  try{ C=await save("calInfo"); }catch(e){ if(e.message!=="signin"&&$("#lvAct")) $("#lvAct").innerHTML=`<div class="sub">Leave answers could not load: ${esc(e.message)}</div>`; return; }
+  const box=$("#lvAct"); if(!box) return; const me=C.me, t=C.today, live=l=>!l.expired&&l.key!==me&&(l.status==="ready"||l.status==="team");
+  const votes=l=>(l.votes||[]).length?`<div class="sub">${(l.votes||[]).map(v=>`${esc(v.name||v.key)} ${v.ok?"agreed":"said not OK"}`).join(" · ")}</div>`:"";
+  let h="";
+  if(C.canPlan){ const rd=(C.leave||[]).filter(live); if(rd.length) h+=`<h2 style="font-size:21px">${T("Leave to decide","Cuti untuk diputuskan","待批准的请假")}</h2>`+rd.map(l=>`<div class="cnt"><b>${esc(l.name)}</b> · ${rangeTxt(l.from,l.to)} <span class="sub">(${l.days} day${l.days===1?"":"s"})</span><div class="sub">Reason: ${esc(l.reason||"")}</div>${votes(l)}
+      ${l.status==="ready"?`<div class="two"><button data-dec="${esc(l.id)}">Approve</button><button class="ghost" data-rej="${esc(l.id)}">Not approved</button></div>`:`<div class="sub">Waiting for the team: ${l.agree} of ${(C.rules||{}).votes||2} agreed.</div><div class="two"><span></span><button class="ghost" data-rej="${esc(l.id)}">Not approved</button></div>`}</div>`).join(""); }
+  if(!C.owner&&!C.viewAs){ const ask=(C.leave||[]).filter(live); if(ask.length) h+=`<h2 style="font-size:21px">${T("Your answer","Jawapan anda","你的意见")}</h2>`+ask.map(l=>{ const my=(l.votes||[]).find(v=>v.key===me);
+      return `<div class="cnt"><b>${esc(l.name)}</b> asks for leave <b>${rangeTxt(l.from,l.to)}</b><div class="sub">Reason: ${esc(l.reason||"")} · ${l.agree} of ${(C.rules||{}).votes||2} agreed</div>
+      <div class="two"><button ${my&&my.ok?"":'class="ghost"'} data-yes="${esc(l.id)}">${my&&my.ok?"✓ You agreed":T("Agree","Setuju","同意")}</button><button class="ghost" data-no="${esc(l.id)}">${my&&!my.ok?"✗ You said not OK":T("Not OK","Tidak OK","不行")}</button></div></div>`; }).join(""); }
+  const mine=(C.leave||[]).filter(l=>l.mine&&l.to>=t&&!/cancel|reject/.test(l.status||""));
+  if(mine.length) h+=`<h2 style="font-size:21px">${T("My leave","Cuti saya","我的请假")}</h2>`+mine.map(l=>`<div class="cnt"><div class="row" style="border:0;padding:0"><div class="n"><b>${rangeTxt(l.from,l.to)}</b><div class="sub">${esc(l.reason||"")}</div></div><span class="pill ${l.status==="approved"?"ok":"warn"}">${l.status==="approved"?"Approved":"Waiting"}</span></div>${votes(l)}
+      ${l.status==="ready"?`<div class="sub">Next: ask Alfred to approve it.</div>`:""}${l.from>t&&!C.viewAs?`<button class="ghost" data-cancel="${esc(l.id)}" style="width:100%;margin-top:8px">Cancel this leave</button>`:""}</div>`).join("");
+  box.style.display=h?"":"none"; box.innerHTML=h;
+  const go=async(btn,fn,args,msg)=>{ btn.disabled=true; try{ await save(fn,...args); toast(msg); leaveActions(); }catch(e){ btn.disabled=false; if(e.message!=="signin") toast(e.message,true); } };
+  const why=async(q)=>{ const c=await ask(q,"Too many people are off then","It is a busy day, please pick other dates"); return c===1?"Too many people are off then":"It is a busy day, please pick other dates"; };
+  box.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>go(b,"calLeaveDecide",[b.dataset.dec,true,""],"Approved."));
+  box.querySelectorAll("[data-rej]").forEach(b=>b.onclick=async()=>go(b,"calLeaveDecide",[b.dataset.rej,false,await why("Why is it not approved?")],"Answer sent."));
+  box.querySelectorAll("[data-yes]").forEach(b=>b.onclick=()=>go(b,"calLeaveVote",[b.dataset.yes,true,""],"Thanks: you agreed."));
+  box.querySelectorAll("[data-no]").forEach(b=>b.onclick=async()=>go(b,"calLeaveVote",[b.dataset.no,false,await why("Why is it not OK?")],"Answer sent."));
+  box.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=async()=>{ const c=await ask("Cancel this leave?","Yes, cancel my leave","No, keep it"); if(c===1) go(b,"calLeaveCancel",[b.dataset.cancel],"Leave cancelled."); });
+}
+
 function leaveForm(){
   const tok=nonce(), w=document.createElement("div");
   w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
