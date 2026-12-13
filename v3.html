@@ -630,7 +630,7 @@ function jBody(kind,part,s,info){
       <label class="chk"><input type="checkbox" data-f="later|${esc(d.id)}" data-redraw="1" ${s.later[d.id]?"checked":""}><span>${T("Goes out later today (no photo yet)","Keluar lewat hari ini","今天稍后送出")}</span></label></div>`).join("")
       :`<div class="card"><p class="sub">No outlet deliveries today.</p></div>`; }
   /* display (opening) / count (closing) */
-  const open=part==="display", F=open?[["w","Wastage","Buang"],["q","Available","Ada"]]:[["w","Waste","Buang"],["b","Left","Baki"]];
+  const open=part==="display", F=open?[["w","Wastage","Buang · 报废"],["q","Available","Ada · 现有"]]:[["w","Waste","Buang · 报废"],["b","Left","Baki · 剩余"]];
   const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}~${f}~-1" aria-label="minus">−</button><input data-num="${esc(k)}~${f}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(v||"")}"><button type="button" class="ghost" data-step="${esc(k)}~${f}~1" aria-label="plus">+</button></div>`;
   const wn=Object.values(s.rows).reduce((a,x)=>a+(+x.w||0),0)+s.ev.reduce((a,x)=>a+(+x.w||0),0);
   const ex={}; ((info.expClose&&info.expClose.lines)||[]).forEach(l=>{ex[l.productId+"|"+l.colour]=l.qty;});
@@ -642,7 +642,7 @@ function jBody(kind,part,s,info){
       <select id="addc">${COLS.map(c=>`<option value="${c[0]}" ${c[0]===COLS[dwk(info.today)][0]?"selected":""}>${c[0]}</option>`).join("")}</select></div>
     <button type="button" class="ghost" data-addc="1" style="width:100%">+ Add</button>
     <h3>Event and other items</h3>${s.ev.map((x,i)=>`<div class="cnt"><div style="display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center"><input data-evn="${i}" value="${esc(x.name)}" placeholder="e.g. Wedding tart" style="margin:0"><select data-evc="${i}" style="margin:0"><option value="">No dot</option>${COLS.map(c=>`<option ${x.colour===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select><button type="button" class="ghost" data-evrm="${i}" aria-label="Remove" style="min-height:44px;padding:0">✕</button></div>
-      <div class="two">${(open?[["q","Qty","Kuantiti"]]:F).map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step("ev"+i,f,x[f])}</div>`).join("")}</div></div>`).join("")}
+      <div class="two">${(open?[["q","Qty","Kuantiti · 数量"]]:F).map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step("ev"+i,f,x[f])}</div>`).join("")}</div></div>`).join("")}
     <button type="button" class="ghost" data-evadd="1" style="width:100%">+ Add an item</button></div>
     <div class="card">${phBox(open?"op_display":"cl_display","HQ display chiller now","All the cakes on the display.")}${wn>0?phBox(open?"op_waste":"cl_waste","Cakes thrown away (you entered "+wn+")",""):""}</div>`;
 }
