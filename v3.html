@@ -5,55 +5,70 @@
 <meta name="theme-color" content="#780C14">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://wjmxczrwkmgvyjapwkqc.supabase.co">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&display=swap">
 <style>
-/* v3 playground (13 Dec 2026): phone first, reads from Supabase (fast), saves still go to the current app. */
-:root{--wine:#780C14;--cream:#FFF0DC;--choc:#523325;--sky:#C5D0E5;--tan:#7A4926;--ink:#2b1b1e;--faint:#8a7a7c;--line:#ead9c6;--ok:#2f7d4f;--warn:#b45309;--bad:#b42318;--card:#fffaf3}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.4 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.play{position:sticky;top:0;z-index:20;background:#fbbf24;color:#78350f;font:600 12px/1.2 system-ui;text-align:center;padding:5px 8px;letter-spacing:.05em}
-header{position:sticky;top:22px;z-index:10;background:var(--wine);color:var(--cream);padding:12px 16px 10px;display:flex;align-items:center;gap:10px}
-header h1{font-size:17px;margin:0;font-weight:700;flex:1;letter-spacing:.02em}
-header small{opacity:.8;font-size:11.5px}
-main{padding:12px 12px 90px;max-width:560px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
-.card h2{margin:0 0 8px;font-size:15px;color:var(--wine)}
-.sub{color:var(--faint);font-size:12.5px}
-.t3{display:block;color:var(--faint);font-size:11.5px;font-weight:500;margin-top:1px}
-.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row .n{flex:1;min-width:0}
-.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#efe4d4;color:var(--choc)}
-.pill.ok{background:#dff1e5;color:var(--ok)}.pill.warn{background:#fdecd2;color:var(--warn)}.pill.bad{background:#fde2df;color:var(--bad)}
-.al{padding:9px 10px;border-radius:12px;margin:6px 0;font-size:13.5px;border-left:4px solid var(--warn);background:#fff6e8}
-.al.bad{border-color:var(--bad);background:#fff0ee}
-.big{font-size:26px;font-weight:700;color:var(--wine)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);display:block}
-.tile b{display:block;font-size:15px;color:var(--wine)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:15}
-nav a{flex:1;text-align:center;text-decoration:none;color:var(--faint);font-size:11px;font-weight:600;padding:4px 0;border-radius:10px}
-nav a i{display:block;font-style:normal;font-size:20px;line-height:1.2}
-nav a.on{color:var(--wine);background:#f8ebe0}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:7px 4px;text-align:right;border-top:1px solid var(--line)}
+/* v3 (13 Dec 2026): same brand as the current app: Cormorant Garamond display, Jost body, wine + gold, chunky cards and buttons. Phone first. */
+:root{--ground:#f7f2ec;--paper:#fff;--ink:#2b1b1e;--muted:#6f5f62;--line:#e8dcd6;--cline:#ecdfd8;--soft:#f3e4e5;--accent:#7b1c2b;--accent-ink:#fff;--acc-sh:#4e0f19;
+  --deep:#780a13;--gold:#e3c466;--gold-sh:#b08f35;--ok:#1e8449;--ok-bg:#dcefe2;--ok-tx:#1e6b3a;--warn-tx:#a0620a;--warn-bg:#fbecd2;--bad:#c0392b;--bad-tx:#a3261a;--bad-bg:#f8dcd8;--seg:#efe4de;--row:#fdf8f5;
+  --display:'Cormorant Garamond',Georgia,serif;--body:Jost,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:15px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+a{color:var(--accent)}
+.play{position:sticky;top:0;z-index:25;background:#fbbf24;color:#78350f;font:600 12px/1.2 var(--body);text-align:center;padding:6px 8px;letter-spacing:.08em}
+header.hd{position:sticky;top:24px;z-index:20;background:var(--ground);display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:560px;margin:0 auto;box-shadow:0 6px 12px -8px rgba(43,27,30,.18)}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--deep);color:var(--gold);display:grid;place-items:center;flex:none;text-decoration:none}
+.logo svg{width:31px;height:auto;display:block}
+.hd .tt{flex:1;min-width:0}.hd h1{font:700 23px/1.05 var(--display);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .who{font-size:12.5px;color:var(--muted)}
+main{padding:14px 16px calc(100px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+.card{background:var(--paper);border:1.5px solid var(--cline);border-radius:20px;box-shadow:0 3px 0 var(--cline);padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 8px;font:700 24px/1.08 var(--display);color:var(--ink)}
+.card h3{font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.sechd{display:flex;align-items:center;gap:12px;margin:0 0 10px}.sechd h2{margin:0;flex:1}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}.ico svg{width:32px;height:32px}
+.sub{color:var(--muted);font-size:13px}
+.t3{display:block;color:var(--muted);font:500 12px/1.3 var(--body);margin-top:2px;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--cline)}
+.row:first-of-type{border-top:0}.row .n{flex:1;min-width:0}.row a{color:var(--ink);text-decoration:none;font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;background:var(--seg);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-tx)}.pill.warn{background:var(--warn-bg);color:var(--warn-tx)}.pill.bad{background:var(--bad-bg);color:var(--bad-tx)}
+.al{padding:10px 12px;border-radius:14px;margin:8px 0;font-size:14px;background:var(--warn-bg);color:#5a3a06}
+.al.bad{background:var(--bad-bg);color:#5e140c}
+.big{font:700 40px/1 var(--display);color:var(--accent);margin:2px 0 4px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tile{display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--cline);border-radius:22px;box-shadow:0 4px 0 var(--cline);padding:14px 16px;text-decoration:none;color:var(--ink)}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cline)}
+.tile b{display:block;font:700 24px/1.05 var(--display)}.tile .n{flex:1;min-width:0}
+.go{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom)}
+nav#nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:70px}
+nav#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#9a8f91;font-size:12px;font-weight:600}
+nav#nav a.on{color:var(--accent)}nav#nav svg{width:27px;height:25px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 4px;text-align:right;border-top:1px solid var(--cline)}
 th:first-child,td:first-child{text-align:left}
-th{font-size:11.5px;color:var(--faint);font-weight:600;border-top:0}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11px 14px;background:var(--wine);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.ghost{background:#efe4d4;color:var(--choc)}
-input,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:4px 0 10px}
-.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-.seg button{background:#efe4d4;color:var(--choc);padding:7px 12px;font-size:13px;white-space:nowrap}
-.seg button.on{background:var(--wine);color:#fff}
-.muted{color:var(--faint)}
-.err{color:var(--bad);font-size:13.5px}
-.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#f1e6d8,#f8efe4,#f1e6d8);background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+th{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+button,.btn{font:700 15px var(--body);border:0;border-radius:16px;min-height:50px;padding:0 18px;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--acc-sh);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--acc-sh)}
+button:disabled{background:var(--line);color:#9a8f91;box-shadow:0 4px 0 var(--cline)}
+.btn.ghost,button.ghost{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
+input,select{font:16px var(--body);width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);margin:4px 0 12px}
+label{font-weight:600;font-size:14px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px}
+.seg button{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line);min-height:42px;padding:0 14px;font-size:14px;white-space:nowrap;border-radius:999px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 0 var(--acc-sh)}
+.muted{color:var(--muted)}.err{color:var(--bad-tx);font-size:14px}
+.skel{height:16px;border-radius:8px;background:linear-gradient(90deg,#efe4de,#f8f1ec,#efe4de);background-size:200% 100%;animation:sk 1.2s infinite;margin:10px 0}
 @keyframes sk{to{background-position:-200% 0}}
-.speed{font-size:11px;color:var(--faint);text-align:center;margin-top:6px}
+.speed{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+@media (prefers-color-scheme:dark){:root{--ground:#161012;--paper:#201719;--ink:#f2e9e6;--muted:#b9a8aa;--line:#3a2c2f;--cline:#35282b;--soft:#3a2227;--accent:#e4a1ac;--accent-ink:#1b1113;--acc-sh:#9c5a66;--seg:#2c2124;--row:#271c1f;--ok-bg:#16301f;--ok-tx:#8fd3a5;--warn-bg:#3a2a12;--warn-tx:#f0b85a;--bad-bg:#3d1b18;--bad-tx:#ff9a8c}
+  .al{color:#f6dcae}.al.bad{color:#ffd0c8}}
 </style></head>
 <body>
-<div class="play">PLAYGROUND · v3 preview · reads from Supabase</div>
-<header><h1 id="ttl">Chaleur Atelier</h1><small id="who"></small></header>
+<div class="play">PLAYGROUND · NEW APP (v3) · test copy, same data as live</div>
+<header class="hd"><a class="logo" href="#today" aria-label="Home"><svg viewBox="0 0 800 523" aria-hidden="true" focusable="false"><g transform="translate(0,523) scale(0.1,-0.1)" fill="currentColor"><path d="M2260 5159c-180 -12 -420 -57 -615 -114 -577 -169 -1068 -529 -1396 -1025 -52 -77 -179 -298 -179 -310 0 -3 62 -5 137 -5 117 0 147 -4 196 -22 42 -16 59 -19 62 -10 3 7 23 66 45 132 199 586 592 1002 1107 1174 606 202 1172 99 1673 -304 263 -212 512 -516 681 -831 23 -44 46 -83 50 -89 5 -5 9 153 9 358l0 368 -102 103c-336 337 -787 537 -1303 576 -142 11 -207 11 -365 -1zM5723 5053c-3 -10 -12 -34 -20 -53 -15 -37 -169 -444 -358 -945 -62 -165 -152 -403 -200 -530 -201 -531 -195 -513 -195 -577 0 -133 87 -178 227 -118 56 25 128 93 226 215 112 140 174 203 229 231 153 78 248 -54 159 -220 -61 -115 -219 -241 -606 -486 -596 -377 -867 -603 -1047 -875 -153 -231 -203 -396 -196 -656l3 -145 -64 -90c-440 -609 -1262 -830 -1968 -528 -445 190 -881 602 -1162 1097 -33 59 -49 68 -71 42 -19 -23 -109 -72 -186 -101 -59 -23 -85 -27 -181 -28 -70 -1 -113 -5 -113 -11 0 -18 108 -175 189 -274 623 -771 1595 -1100 2543 -860 371 93 716 259 989 475l83 64 40 -78c165 -315 447 -469 826 -449 456 25 819 236 1073 627 274 422 386 995 337 1724 -6 82 -9 151 -7 153 4 4 27 -53 233 -597 67 -179 157 -415 199 -525 135 -354 197 -528 221 -625 95 -378 -31 -572 -398 -610 -55 -5 -109 -10 -119 -10 -12 0 -19 -7 -19 -20 0 -20 7 -20 775 -20 688 0 775 2 775 15 0 18 -39 35 -78 35 -46 0 -150 57 -212 116 -79 76 -138 167 -225 347 -86 181 -106 231 -280 692 -48 127 -148 390 -222 585 -74 195 -179 472 -233 615 -54 143 -142 375 -195 515 -53 140 -102 271 -110 290 -8 19 -57 150 -110 290 -53 140 -109 289 -125 330 -16 41 -72 190 -125 330 -53 140 -102 271 -110 290 -8 19 -39 102 -70 184 -31 82 -60 157 -66 168 -12 23 -48 24 -56 1zm-49 -803c53 -140 103 -271 111 -290 8 -19 75 -197 150 -395 75 -198 147 -387 160 -420 59 -151 85 -248 117 -430 34 -199 34 -819 0 -1005 -132 -715 -444 -1168 -898 -1301 -122 -36 -366 -34 -479 4 -232 77 -392 250 -466 502 -37 124 -34 408 5 550 99 363 333 626 896 1010 299 203 480 361 547 475 129 221 42 444 -150 386 -69 -21 -143 -81 -243 -198 -227 -266 -320 -329 -398 -267 -52 41 -42 86 112 494 27 72 133 355 236 630 189 502 195 519 201 513 2 -2 47 -118 99 -258zM298 3456c-31 -12 -60 -25 -64 -29 -12 -12 -21 -8 -27 11 -6 25 -41 33 -66 15 -27 -18 -27 -37 -1 -21 17 11 25 10 49 -3 27 -16 111 -12 141 6 9 5 35 47 28 44 -2 -1 -29 -11 -60 -23zM100 3341c0 -13 18 -17 127 -32 83 -11 117 -9 101 6 -6 6 -173 35 -205 35 -13 0 -23 -4 -23 -9zM80 3180c0 -12 17 -12 45 0 17 7 15 9 -12 9 -18 1 -33 -3 -33 -9zM281 3052c-22 -24 -26 -25 -117 -18 -76 5 -94 4 -94 -7 0 -10 23 -16 86 -21 94 -7 121 2 144 45 16 29 9 29 -19 1zM280 2855c7 -9 15 -13 17 -11 7 7 -7 26 -19 26 -6 0 -6 -6 2 -15zM177 2823c-4 -3 -7 -13 -7 -22 1 -13 3 -13 11 2 11 19 8 33 -4 20zM60 2750c0 -6 33 -10 78 -10 42 0 94 -3 115 -6 30 -5 37 -4 37 10 0 14 -15 16 -115 16 -70 0 -115 -4 -115 -10zM163 2493c-77 -3 -93 -6 -93 -20 0 -14 10 -15 77 -9 42 3 93 6 115 6 27 0 38 4 38 15 0 10 -8 14 -22 13 -13 -1 -65 -4 -115 -5zM221 2291c-57 -36 -99 -67 -92 -69 6 -2 48 19 94 47 45 28 90 51 100 51 18 0 21 8 9 25 -4 7 -46 -13 -111 -54zM345 2218c-10 -24 -40 -29 -80 -14 -11 5 -5 -2 13 -14 42 -28 82 -16 82 25 0 31 -3 31 -15 3zM223 2008c-71 -14 -103 -24 -103 -34 0 -9 8 -12 28 -8 158 31 196 41 200 52 5 15 2 15 -125 -10zM242 1878c-74 -15 -101 -23 -93 -31 14 -14 213 23 219 41 5 15 2 15 -126 -10zM210 1685c-6 -8 -10 -21 -8 -29 2 -11 8 -7 20 14 18 31 10 41 -12 15zM422 1652c-5 -69 -116 -132 -172 -97 -8 5 -11 4 -6 -3 3 -6 22 -16 41 -22 67 -22 151 43 142 111 -2 19 -4 24 -5 11z"/></g></svg></a><div class="tt"><h1 id="ttl">Chaleur Atelier</h1><div class="who" id="who"></div></div></header>
 <main id="main"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
 <nav id="nav"></nav>
 <script>
@@ -132,45 +147,64 @@ function bekuDraw(el,d,short){
   const rl=(name,pid)=>pid?`<a href="#recipes/p/${esc(pid)}">${esc(name)}</a>`:esc(name);
   const ctn=k=>k==="12"?"ctn 12":"ctn 6";
   const fo=d.forOrders, low=d.low, urg=low.filter(x=>x.urgent);
-  if(short){ el.innerHTML=`<h2>${T("BEKU frozen","BEKU sejuk beku","BEKU 冷冻")}</h2>
+  if(short){ el.innerHTML=`${sec("beku","BEKU frozen","BEKU sejuk beku","BEKU 冷冻")}
     <div class="big">${d.cartons}</div><div class="sub">cartons to make for orders · ${low.length} cakes below stock level${urg.length?` · <b style="color:var(--bad)">${urg.length} won't last this week</b>`:""}</div>
     <p><a class="btn ghost" href="#prep">See BEKU list</a></p>`; return; }
-  el.innerHTML=`<h2>${T("BEKU frozen · to make","BEKU · perlu dibuat","BEKU · 需制作")}</h2>
+  el.innerHTML=`${sec("beku","BEKU frozen · to make","BEKU · perlu dibuat","BEKU · 需制作")}
     <div class="sub">From the BEKU packing app. Tap a cake to open its recipe.</div>
-    <h3 style="font-size:13.5px;margin:12px 0 2px">For orders</h3>
+    <h3>For orders</h3>
     ${fo.length?fo.map(m=>`<div class="row"><div class="n"><b>${rl(m.name,m.recipe)}</b><div class="sub">${m.orders.map(o=>esc(o.customer)+(o.date?" · "+fmtD(o.date):"")).join("; ")}</div></div><span class="pill warn">${m.n} ctn</span></div>`).join(""):`<div class="sub">Nothing to make: every confirmed order is covered by stock.</div>`}
-    <h3 style="font-size:13.5px;margin:12px 0 2px">Below stock level</h3>
+    <h3>Below stock level</h3>
     ${low.length?low.map(x=>`<div class="row"><div class="n"><b>${rl(x.name,x.recipe)}</b><div class="sub">${ctn(x.kind)} · have ${x.have}, keep ${x.par}</div></div>${x.urgent?`<span class="pill bad">This week</span>`:`<span class="pill">Low</span>`}</div>`).join(""):`<div class="sub">All cakes at stock level.</div>`}
-    ${d.made.length?`<h3 style="font-size:13.5px;margin:12px 0 2px">Packed in the last 7 days</h3>${d.made.slice(0,8).map(b=>`<div class="row"><div class="n">${rl(b.name,b.recipe)}<div class="sub">${fmtD(b.made)} · ${esc(b.ctype)}</div></div><span class="pill ok">${b.cartons} ctn</span></div>`).join("")}`:""}
+    ${d.made.length?`<h3>Packed in the last 7 days</h3>${d.made.slice(0,8).map(b=>`<div class="row"><div class="n">${rl(b.name,b.recipe)}<div class="sub">${fmtD(b.made)} · ${esc(b.ctype)}</div></div><span class="pill ok">${b.cartons} ctn</span></div>`).join("")}`:""}
     <p><a class="btn ghost" href="${BEKU_APP}">Open BEKU app</a></p>`;
 }
 async function bekuCard(id,short){ const c=cached("beku",{}); if(c)bekuDraw(document.getElementById(id),c,short);
   try{ const d=await api("beku",{}); bekuDraw(document.getElementById(id),d,short); }catch(e){ const el=document.getElementById(id); if(el&&!c)el.innerHTML=`<div class="sub">BEKU numbers not available right now.</div>`; } }
 
 /* ---------- screens ---------- */
-const TABS=[
-  {id:"today",i:"🏠",en:"Today"},{id:"prep",i:"🧁",en:"Prep"},{id:"delivery",i:"🚚",en:"Delivery"},
-  {id:"outlets",i:"🏪",en:"Outlets"},{id:"more",i:"☰",en:"More"}];
-function navDraw(cur){ $("#nav").innerHTML=TABS.map(t=>`<a href="#${t.id}" class="${t.id===cur?"on":""}"><i>${t.i}</i>${t.en}</a>`).join(""); }
+const NI={
+  today:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 12.5 14 3.5l11 9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 11.5V24h6v-7h3v7h6V11.5L14 5.5z" fill="currentColor"/></svg>`,
+  prep:`<svg viewBox="0 0 28 26" aria-hidden="true"><circle cx="14" cy="3" r="2.5" fill="currentColor"/><path d="M6 10h16v5H6z" fill="currentColor" opacity=".55"/><path d="M4 15h20v9H4z" fill="currentColor"/></svg>`,
+  delivery:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M2 6h14v13H2z" fill="currentColor"/><path d="M16 10h5l4 4.5V19h-9z" fill="currentColor" opacity=".6"/><circle cx="7" cy="21" r="3" fill="currentColor" stroke="#fff" stroke-width="1.5"/><circle cx="20.5" cy="21" r="3" fill="currentColor" stroke="#fff" stroke-width="1.5"/></svg>`,
+  outlets:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 4h22l2 7H1z" fill="currentColor" opacity=".6"/><path d="M4 11h20v13H4z" fill="currentColor"/><path d="M11 15h6v9h-6z" fill="#fff" opacity=".85"/></svg>`,
+  more:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M4 6h20M4 13h20M4 20h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`};
+/* section icons: the same pictures as the current app */
+const SI={
+  kitchen:["#f3e4e5",`<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="5" r="3" fill="#c0392b"/><path d="M7 12h16v4H7z" fill="#e0707a"/><path d="M5 16h20v9H5z" fill="#7b1c2b"/><path d="M5 19h20v2H5z" fill="#e3c466"/></svg>`],
+  outlets:["#dde8f8",`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 9h22v4H4z" fill="#b07c44"/><path d="M6 13h18v12H6z" fill="#c9955b"/><path d="M13 13h4v12h-4z" fill="#ecc98f"/><circle cx="23" cy="22" r="4" fill="#2f6fd0" stroke="#fff" stroke-width="1.5"/></svg>`],
+  recipes:["#f6e7d6",`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 4h15a3 3 0 0 1 3 3v19H9a3 3 0 0 1-3-3z" fill="#fff" stroke="#7b1c2b" stroke-width="2"/><path d="M6 23a3 3 0 0 1 3-3h15" fill="none" stroke="#7b1c2b" stroke-width="2"/><path d="M11 9h8M11 13h6" stroke="#c9955b" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="5" r="3" fill="#e0707a"/></svg>`],
+  office:["#fbf1d3",`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="6" y="5" width="18" height="22" rx="3" fill="#fff" stroke="#2b1b1e" stroke-width="2"/><rect x="11" y="3" width="8" height="5" rx="2" fill="#2b1b1e"/><path d="M10 13h10M10 17h7M10 21h9" stroke="#a0620a" stroke-width="2"/></svg>`],
+  cal:["#e7e2f5",`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="6" width="22" height="20" rx="4" fill="#fff" stroke="#5b4a9b" stroke-width="2"/><path d="M4 12h22" stroke="#5b4a9b" stroke-width="2"/><path d="M10 3.5v5M20 3.5v5" stroke="#5b4a9b" stroke-width="2.4" stroke-linecap="round"/><rect x="9" y="16" width="5" height="5" rx="1.2" fill="#e0707a"/></svg>`],
+  beku:["#e3eef6",`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3v24M5 8l20 14M25 8 5 22" stroke="#2f6fd0" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="15" r="3.5" fill="#fff" stroke="#2f6fd0" stroke-width="2"/></svg>`],
+  alert:["#fbecd2",`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4 27 25H3z" fill="#f2c230" stroke="#a0620a" stroke-width="2" stroke-linejoin="round"/><path d="M15 12v6" stroke="#5a3a06" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="21.5" r="1.6" fill="#5a3a06"/></svg>`]};
+const ico=k=>`<span class="ico" style="background:${SI[k][0]}">${SI[k][1]}</span>`;
+const sec=(k,en,ms,zh,right)=>`<div class="sechd">${ico(k)}<h2>${T(en,ms,zh)}</h2>${right||""}</div>`;
+const TABS=[{id:"today",en:"Today"},{id:"prep",en:"Prep"},{id:"delivery",en:"Delivery"},{id:"outlets",en:"Outlets"},{id:"more",en:"More"}];
+function navDraw(cur){ $("#nav").innerHTML=`<div class="in">${TABS.map(t=>`<a href="#${t.id}" class="${t.id===cur?"on":""}" ${t.id===cur?'aria-current="page"':""}>${NI[t.id]}<span>${t.en}</span></a>`).join("")}</div>`; }
+const hi=()=>{const h=+new Date().toLocaleString("en-GB",{hour:"numeric",hour12:false,timeZone:"Asia/Kuala_Lumpur"});return h<12?"Morning":h<18?"Afternoon":"Evening";};
+const first=n=>{n=String(n||"").split(" ")[0];return n.charAt(0)+n.slice(1).toLowerCase();};
+function whoLine(){ const s=session()||{}; const d=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"}); return d+(s.label||s.role?" · "+(s.label||s.role):""); }
 
 function today(){
-  $("#ttl").textContent="Today";
+  const s0=session()||{}; $("#ttl").textContent=`${hi()}, ${first(s0.name)||"there"}`; $("#who").textContent=whoLine();
   load("home",{},d=>{
-    ME=d.me; $("#who").textContent=d.me.name;
+    ME=d.me; $("#ttl").textContent=`${hi()}, ${first(d.me.name)}`;
     const sevs=d.alerts.filter(a=>a.sev==="bad"), warns=d.alerts.filter(a=>a.sev!=="bad");
+    const pct=d.prep.total?Math.min(100,Math.round(d.prep.made/d.prep.total*100)):0;
     $("#main").innerHTML=`
-    <div class="card"><h2>${T("Prep list","Senarai prep","备料清单")}</h2>
-      <div class="big">${d.prep.made} / ${d.prep.total}</div>
-      <div class="sub">${d.prep.cakes} cakes · made / to make · ${d.prep.locked?"locked by "+esc(d.prep.by)+" "+tm(d.prep.at):"not locked yet"}</div>
-      <p><a class="btn ghost" href="#prep">Open prep list</a></p></div>
+    ${sevs.length||warns.length?`<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项")}
+      ${sevs.map(a=>`<div class="al bad">${esc(a.text)}</div>`).join("")}
+      ${warns.slice(0,4).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}
+      ${warns.length>4?`<details><summary class="sub" style="cursor:pointer;padding:6px 0">${warns.length-4} more</summary>${warns.slice(4).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}</details>`:""}</div>`:""}
+    <a class="tile" href="#prep" style="margin-bottom:14px">${ico("kitchen")}<div class="n"><b>${T("Prep list","Senarai prep","备料清单")}</b>
+      <div class="sub" style="margin-top:4px">${d.prep.made} of ${d.prep.total} made · ${d.prep.cakes} cakes · ${d.prep.locked?"locked "+tm(d.prep.at):"not locked yet"}</div>
+      <div style="height:8px;border-radius:4px;background:var(--seg);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--gold)"></i></div></div><span class="go">›</span></a>
     <div class="card" id="bekuT"><div class="skel"></div></div>
-    <div class="card"><h2>${T("Needs doing","Perlu dibuat","待办事项")}</h2>
-      ${sevs.length?sevs.map(a=>`<div class="al bad">${esc(a.text)}</div>`).join(""):`<div class="sub">Nothing urgent.</div>`}
-      ${warns.slice(0,6).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}
-      ${warns.length>6?`<div class="sub">+${warns.length-6} more</div>`:""}</div>
-    <div class="card"><h2>${T("Outlet closing reports","Laporan tutup kedai","门店打烊报告")}</h2>
-      ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}</div>
-    <div class="sub" style="text-align:center">Data copied from the sheet at ${tm(d.synced)} (every 5 min)</div>`;
+    <div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
+      ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
+      <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">See the counts</a></p></div>
+    <div class="sub" style="text-align:center">Updated ${tm(d.synced)} · refreshes every 5 min</div>`;
     bekuCard("bekuT",true);
   });
 }
@@ -182,7 +216,7 @@ function prep(date){
     const tot=k=>d.rows.reduce((s,r)=>s+(+r[k]||0),0);
     $("#main").innerHTML=`
     <div class="seg">${d.days.slice(-7).map(x=>`<button class="${x===d.date?"on":""}" data-d="${x}">${fmtD(x)}</button>`).join("")}</div>
-    <div class="card"><h2>${T("Prep list · "+fmtD(d.date),"Senarai prep","备料清单")}</h2>
+    <div class="card">${sec("kitchen","Prep list · "+fmtD(d.date),"Senarai prep","备料清单")}
       <div class="sub">${d.locked?"Locked by "+esc(d.by)+" at "+tm(d.at):"Not locked yet"}</div>
       <table><tr><th>Cake</th><th>Need</th><th>Make</th><th>Made</th>${d.cols.map(c=>`<th>${esc(c.code)}</th>`).join("")}</tr>
       ${d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.req??""}</td><td><b>${r.make??""}</b></td><td>${r.made==null?"":(+r.made<+r.make?`<span style="color:var(--bad)">${r.made}</span>`:r.made)}</td>${d.cols.map(c=>`<td>${r.place[c.pid]??""}</td>`).join("")}</tr>`).join("")}
@@ -227,14 +261,14 @@ function delivery(date){
   const cur=date||now;
   load("deliveries",{date:cur},d=>{
     $("#main").innerHTML=`<div class="seg">${days.map(x=>`<button class="${x===cur?"on":""}" data-d="${x}">${fmtD(x)}</button>`).join("")}</div>
-    ${d.dos.length?d.dos.map(o=>`<div class="card"><h2>${esc(plName(o.pid))} · ${esc(o.no||"draft")}</h2>
+    ${d.dos.length?d.dos.map(o=>`<div class="card"><div class="sechd">${ico("outlets")}<h2>${esc(plName(o.pid))}<span class="t3">${esc(o.no||"Draft")}</span></h2></div>
       <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${esc(o.status)}</span>${o.checkedBy?" · checked by "+esc(o.checkedBy)+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
       ${o.note?`<div class="sub">${esc(o.note)}</div>`:""}
-      ${o.status!=="delivered"?`<p class="row" style="gap:6px;border:0"><button class="btn ghost" data-ck="${esc(o.id)}">${T("Check colours","Semak warna","核对颜色")}</button><button data-dl="${esc(o.id)}">${T("Delivered","Sudah hantar","已送达")}</button></p>`:""}
+      ${o.status!=="delivered"?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px"><button class="ghost" data-ck="${esc(o.id)}">Check colours</button><button data-dl="${esc(o.id)}">Delivered</button></div>`:""}
       ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}</div><b>${l.qty}</b>${l.accepted!=null&&l.accepted!==l.qty?` <span class="pill warn">got ${l.accepted}</span>`:""}</div>`).join("")}
       <div class="sub" style="margin-top:6px">${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes</div></div>`).join("")
      :`<div class="card">${T("No delivery orders for this day.","Tiada pesanan hantar.","当天没有送货单。")}</div>`}
-    <p><a class="btn ghost" href="kitchen.html">Check & deliver in the current app</a></p>`;
+`;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>delivery(b.dataset.d));
     document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>checkForm(d.dos.find(o=>o.id===b.dataset.ck),cur));
     document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.find(o=>o.id===b.dataset.dl),cur));
@@ -282,7 +316,7 @@ function outlets(pid,date){
   date=date||y;
   load("outlet",{pid,date},d=>{
     $("#main").innerHTML=`<div class="seg">${places.map(p=>`<button class="${p.id===pid?"on":""}" data-p="${p.id}">${esc(p.name)}</button>`).join("")}</div>
-    <div class="card"><h2>${T("Closing count · "+fmtD(d.date),"Kiraan tutup","打烊盘点")}</h2>
+    <div class="card">${sec("outlets","Closing count · "+fmtD(d.date),"Kiraan tutup","打烊盘点")}
       ${d.sent?`<div class="sub">Sent by ${esc(d.by)} at ${tm(d.at)}${d.pdf?` · <a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF</a>`:""}</div>
       <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>Sold</th></tr>
       ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td></tr>`).join("")}</table>
@@ -295,18 +329,18 @@ function outlets(pid,date){
 }
 
 function more(){
-  $("#ttl").textContent="More";
+  $("#ttl").textContent="More"; $("#who").textContent=whoLine();
+  const t=(href,k,en,ms,zh)=>`<a class="tile" href="${href}">${ico(k)}<div class="n"><b>${esc(en)}</b><span class="t3">${esc(ms)} · ${esc(zh)}</span></div><span class="go">›</span></a>`;
   $("#main").innerHTML=`<div class="grid">
-    <a class="tile" href="#recipes"><b>📖 Recipes</b><span class="sub">Resepi · 食谱</span></a>
-    <a class="tile" href="#calendar"><b>📅 Team calendar</b><span class="sub">Kalendar · 日历</span></a>
-    ${ME&&ME.office?`<a class="tile" href="#bills"><b>🧾 Weekly bills</b><span class="sub">Office</span></a>`:""}
-    <a class="tile" href="${OLD}"><b>↩ Current app</b><span class="sub">For saving, for now</span></a></div>
-    <div class="card" style="margin-top:12px"><h2>About this preview</h2><div class="sub">This page reads from the new Supabase copy, so it opens fast. Saving still happens in the current app until the next step of the move. Data is copied from the sheet every 5 minutes.</div>
-    <p><button class="btn ghost" id="out">Sign out</button></p></div>`;
-  $("#out").onclick=()=>{localStorage.removeItem(KT);Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k));location.href=OLD;};
+    ${t("#recipes","recipes","Recipes","Resepi","食谱")}
+    ${t("#calendar","cal","Team calendar & leave","Kalendar & cuti","日历与请假")}
+    ${ME&&ME.office?t("#bills","office","Weekly bills","Bil mingguan","每周账单"):""}
+    ${t(OLD,"office","Previous app","Aplikasi lama","旧版应用")}</div>
+    <div class="card" style="margin-top:14px"><h2>Signed in</h2><div class="sub">${esc((session()||{}).name||"")}</div>
+    <p style="margin:12px 0 0"><button class="ghost" id="out" style="width:100%">Sign out</button></p></div>`;
+  $("#out").onclick=()=>{localStorage.removeItem(KT);localStorage.removeItem(K);sessionStorage.removeItem(K);Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k));signin();};
 }
 
-/* Recipes: from the Recipe Master copy. Calculator inside each recipe: by cakes (product) or by grams (component). */
 function recipes(kind,id,arg){
   $("#ttl").textContent="Recipes";
   if(kind==="p") return load("recipeProduct",{id},d=>{
@@ -341,7 +375,7 @@ function recipes(kind,id,arg){
   });
   load("recipes",{},d=>{
     const list=(q)=>{ q=(q||"").toLowerCase();
-      $("#rl").innerHTML=`<div class="card"><h2>${T("Cakes","Kek","蛋糕")}</h2>${d.products.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/p/${encodeURIComponent(p.id)}"><div class="n">${esc(p.name)}</div>${/test/i.test(p.status)?'<span class="pill warn">TESTING</span>':""}</a>`).join("")||'<div class="sub">None.</div>'}</div>
+      $("#rl").innerHTML=`<div class="card">${sec("recipes","Cakes","Kek","蛋糕")}${d.products.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/p/${encodeURIComponent(p.id)}"><div class="n">${esc(p.name)}</div>${/test/i.test(p.status)?'<span class="pill warn">TESTING</span>':""}</a>`).join("")||'<div class="sub">None.</div>'}</div>
         <div class="card"><h2>${T("Parts (sponge, mousse, glaze…)","Komponen","部件")}</h2>${d.components.filter(c=>!q||c.name.toLowerCase().includes(q)).map(c=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/c/${encodeURIComponent(c.id)}"><div class="n">${esc(c.name)}<div class="sub">${esc(c.cat)}</div></div>${/test/i.test(c.status)?'<span class="pill warn">TESTING</span>':""}</a>`).join("")}</div>`; };
     $("#main").innerHTML=`<input id="q" type="search" placeholder="Search recipes · Cari · 搜索"><div id="rl"></div>`;
     $("#q").oninput=e=>list(e.target.value); list("");
@@ -358,7 +392,7 @@ function calendar(){
       .filter(l=>l.to>=today&&l.status!=="cancelled"&&l.status!=="rejected").sort((a,b)=>String(a.from).localeCompare(b.from));
     const stP=st=>st==="approved"?`<span class="pill ok">Approved</span>`:st==="pending"||st==="team"||st==="ready"?`<span class="pill warn">Waiting</span>`:`<span class="pill">${esc(st||"")}</span>`;
     $("#main").innerHTML=`
-    <div class="card"><h2>${T("Apply for leave","Mohon cuti","申请请假")}</h2>
+    <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}
       <div class="sub">1 to 3 days in a row. Your team and Alfred see it at once.</div>
       <p><button id="lv">Apply for leave</button></p></div>
     <div class="card"><h2>${T("Leave coming up","Cuti akan datang","即将请假")}</h2>
@@ -405,21 +439,24 @@ function bills(){
 
 /* ---------- sign-in (same PIN as the current app) ---------- */
 function signin(msg){
-  $("#ttl").textContent="Sign in"; $("#nav").innerHTML="";
-  $("#main").innerHTML=`<div class="card"><h2>${T("Sign in","Log masuk","登录")}</h2>${msg?`<p class="err">${esc(msg)}</p>`:""}
-    <label>Phone number (or name)<input id="id" autocomplete="username" autocapitalize="characters"></label>
-    <label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
-    <button id="go">Sign in</button> <span id="st" class="sub"></span></div>`;
+  $("#ttl").textContent="Chaleur Atelier"; $("#who").textContent="Back office"; $("#nav").innerHTML="";
+  $("#main").innerHTML=`<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:center;margin:6px 0 14px"><span class="logo" style="width:72px;height:72px;border-radius:20px">${document.querySelector(".hd .logo").innerHTML}</span></div>
+    <h2 style="text-align:center">${T("Sign in","Log masuk","登录")}</h2>${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:""}
+    <label for="id">Phone number or name</label><input id="id" autocomplete="username" autocapitalize="characters">
+    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <button id="go" style="width:100%;margin-top:4px">Sign in</button><p id="st" class="sub" style="text-align:center;min-height:18px"></p></div>`;
   try{$("#id").value=localStorage.getItem("chaleur.lastid")||"";}catch(e){}
+  $("#pin").onkeydown=e=>{if(e.key==="Enter")$("#go").click();};
   $("#go").onclick=async()=>{
     const id=$("#id").value.trim(),pin=$("#pin").value.trim(); if(!id||!pin)return;
-    $("#st").textContent="Signing in…";
+    $("#st").textContent="Signing in…"; $("#go").disabled=true;
     try{const r=await gas("login",[id,pin,true]);
       localStorage.setItem(K,JSON.stringify({t:r.token,name:r.name,role:r.role,exp:r.exp,remember:true,perms:r.perms,label:r.label,area:r.area}));
       localStorage.removeItem(KT); route();}
-    catch(e){$("#st").textContent="";signin(e.message);}
+    catch(e){signin(e.message);}
   };
 }
+
 
 async function route(){
   if(!session())return signin();
@@ -427,7 +464,7 @@ async function route(){
   navDraw(["recipes","calendar","bills"].includes(p)?"more":p);
   if(!CAT){CAT=cached("catalog",{}); api("catalog",{}).then(c=>{CAT=c;}).catch(()=>{});}
   const go={today,prep,delivery,outlets,more,recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
-  window.scrollTo(0,0); go();
+  $("#who").textContent=whoLine(); window.scrollTo(0,0); go();
 }
 addEventListener("hashchange",route);
 route();
