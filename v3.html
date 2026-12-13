@@ -199,6 +199,15 @@ function today(){
     ${sevs.length||warns.length?(()=>{ const all=[...sevs.map(a=>[1,a]),...warns.map(a=>[0,a])], top=all.slice(0,3), rest=all.slice(3), one=([b,a])=>`<div class="al ${b?"bad":""}">${esc(a.text)}</div>`;
       return `<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项",`<span class="pill ${sevs.length?"bad":"warn"}">${all.length}</span>`)}${top.map(one).join("")}
       ${rest.length?`<details><summary style="cursor:pointer;padding:8px 0;font-weight:600;color:var(--accent)">Show ${rest.length} more</summary>${rest.map(one).join("")}</details>`:""}</div>`; })():""}
+    ${d.jobs?(()=>{ const J=d.jobs, chk=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok)"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        todo=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--line)" stroke-width="2"/></svg>`,
+        MS={eq:["Peti sejuk & beku","冰箱与冷冻柜"],display:["Kiraan paparan HQ","HQ 展示柜盘点"],count:["Kiraan paparan HQ","HQ 展示柜盘点"],prep:["Helaian prep (siap)","备料单（已做）"],deliveries:["Hantaran kedai","门店送货"],lists:["Senarai mise en place","备料清单"]},
+        row=(k,p)=>`<a class="row" href="${p.id==="prep"&&k==="opening"?"#prep":"kitchen.html#"+k}">${p.done?chk:todo}<div class="n">${T(p.name,(MS[p.id]||[""])[0],(MS[p.id]||["",""])[1])}</div>${p.done?`<span class="sub">${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="go" style="width:30px;height:30px;font-size:18px">›</span>`}</a>`,
+        n=x=>x.filter(p=>p.done).length;
+      return `<div class="card">${sec("kitchen","Team jobs today","Tugas pasukan","今日团队任务")}
+        <h3>Opening · by ${J.openBy} <span class="pill ${n(J.opening)===J.opening.length?"ok":""}" style="margin-left:6px">${n(J.opening)}/${J.opening.length}</span></h3>${J.opening.map(p=>row("opening",p)).join("")}
+        <h3>Closing · aim ${J.closeBy} <span class="pill ${n(J.closing)===J.closing.length?"ok":""}" style="margin-left:6px">${n(J.closing)}/${J.closing.length}</span></h3>${J.closing.map(p=>row("closing",p)).join("")}
+        ${J.tasks&&J.tasks.length?`<h3>Special tasks</h3>${J.tasks.map(t=>`<div class="row"><div class="n"><b>${esc(t.title)}</b><div class="sub">${esc(t.detail)}${t.date?" · due "+fmtD(t.date):""}</div></div></div>`).join("")}`:""}</div>`; })():""}
     <div class="card" id="bekuT"><div class="skel"></div></div>
     <div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
