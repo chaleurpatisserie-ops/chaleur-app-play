@@ -60,7 +60,7 @@ input,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--li
 "use strict";
 const GAS="https://script.google.com/macros/s/AKfycbxVo4z8kH9lX5GKEhvJtBXeH2EzLXOYpbgy_L8ORY3M7TwfSJmweCzs4XdzDTWetK063Q/exec";
 const FN="https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/ca";
-const OLD="index.html"; // the current playground app, for saving
+const OLD="classic.html"; // the previous playground app (still used for votes, office and other saves)
 const K="chaleur.s", KT="ca3.ticket", KC="ca3.cache.";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -98,7 +98,9 @@ const cached=(fn,a)=>{try{return JSON.parse(localStorage.getItem(KC+fn+JSON.stri
 async function load(fn,a,draw){
   const c=cached(fn,a); if(c)draw(c,true);
   try{const d=await api(fn,a); draw(d,false); speed();}
-  catch(e){ if(e.message==="signin")return signin(); if(!c)$("#main").innerHTML=`<div class="card err">${esc(e.message)}</div>`; }
+  catch(e){ if(e.message==="signin")return signin();
+    if(/sign in again/i.test(e.message||"")){ try{localStorage.removeItem(K);sessionStorage.removeItem(K);localStorage.removeItem(KT);}catch(x){} return signin("Your saved sign-in has expired. Please sign in once more."); }
+    if(!c)$("#main").innerHTML=`<div class="card err">${esc(e.message)}</div>`; }
 }
 function speed(){const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
 
