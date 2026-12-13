@@ -122,6 +122,29 @@ async function fresh(fn,a,draw){ try{ draw(await api(fn,a),false); speed(); }cat
 const pname=id=>{const p=CAT&&CAT.products.find(x=>x.id===id);return p?p.name:id};
 const plName=id=>{const p=CAT&&CAT.places.find(x=>x.id===id);return p?p.name:id};
 
+
+/* ---------- BEKU link: frozen cakes (BEKU packing app, same database). Read only here; packing stays in the BEKU app. ---------- */
+const BEKU_APP="https://chaleurpatisserie-ops.github.io/chaleur-app/beku.html";
+function bekuDraw(el,d,short){
+  if(!el)return;
+  const rl=(name,pid)=>pid?`<a href="#recipes/p/${esc(pid)}">${esc(name)}</a>`:esc(name);
+  const ctn=k=>k==="12"?"ctn 12":"ctn 6";
+  const fo=d.forOrders, low=d.low, urg=low.filter(x=>x.urgent);
+  if(short){ el.innerHTML=`<h2>${T("BEKU frozen","BEKU sejuk beku","BEKU 冷冻")}</h2>
+    <div class="big">${d.cartons}</div><div class="sub">cartons to make for orders · ${low.length} cakes below stock level${urg.length?` · <b style="color:var(--bad)">${urg.length} won't last this week</b>`:""}</div>
+    <p><a class="btn ghost" href="#prep">See BEKU list</a></p>`; return; }
+  el.innerHTML=`<h2>${T("BEKU frozen · to make","BEKU · perlu dibuat","BEKU · 需制作")}</h2>
+    <div class="sub">From the BEKU packing app. Tap a cake to open its recipe.</div>
+    <h3 style="font-size:13.5px;margin:12px 0 2px">For orders</h3>
+    ${fo.length?fo.map(m=>`<div class="row"><div class="n"><b>${rl(m.name,m.recipe)}</b><div class="sub">${m.orders.map(o=>esc(o.customer)+(o.date?" · "+fmtD(o.date):"")).join("; ")}</div></div><span class="pill warn">${m.n} ctn</span></div>`).join(""):`<div class="sub">Nothing to make: every confirmed order is covered by stock.</div>`}
+    <h3 style="font-size:13.5px;margin:12px 0 2px">Below stock level</h3>
+    ${low.length?low.map(x=>`<div class="row"><div class="n"><b>${rl(x.name,x.recipe)}</b><div class="sub">${ctn(x.kind)} · have ${x.have}, keep ${x.par}</div></div>${x.urgent?`<span class="pill bad">This week</span>`:`<span class="pill">Low</span>`}</div>`).join(""):`<div class="sub">All cakes at stock level.</div>`}
+    ${d.made.length?`<h3 style="font-size:13.5px;margin:12px 0 2px">Packed in the last 7 days</h3>${d.made.slice(0,8).map(b=>`<div class="row"><div class="n">${rl(b.name,b.recipe)}<div class="sub">${fmtD(b.made)} · ${esc(b.ctype)}</div></div><span class="pill ok">${b.cartons} ctn</span></div>`).join("")}`:""}
+    <p><a class="btn ghost" href="${BEKU_APP}">Open BEKU app</a></p>`;
+}
+async function bekuCard(id,short){ const c=cached("beku",{}); if(c)bekuDraw(document.getElementById(id),c,short);
+  try{ const d=await api("beku",{}); bekuDraw(document.getElementById(id),d,short); }catch(e){ const el=document.getElementById(id); if(el&&!c)el.innerHTML=`<div class="sub">BEKU numbers not available right now.</div>`; } }
+
 /* ---------- screens ---------- */
 const TABS=[
   {id:"today",i:"🏠",en:"Today"},{id:"prep",i:"🧁",en:"Prep"},{id:"delivery",i:"🚚",en:"Delivery"},
@@ -138,6 +161,7 @@ function today(){
       <div class="big">${d.prep.made} / ${d.prep.total}</div>
       <div class="sub">${d.prep.cakes} cakes · made / to make · ${d.prep.locked?"locked by "+esc(d.prep.by)+" "+tm(d.prep.at):"not locked yet"}</div>
       <p><a class="btn ghost" href="#prep">Open prep list</a></p></div>
+    <div class="card" id="bekuT"><div class="skel"></div></div>
     <div class="card"><h2>${T("Needs doing","Perlu dibuat","待办事项")}</h2>
       ${sevs.length?sevs.map(a=>`<div class="al bad">${esc(a.text)}</div>`).join(""):`<div class="sub">Nothing urgent.</div>`}
       ${warns.slice(0,6).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}
@@ -145,6 +169,7 @@ function today(){
     <div class="card"><h2>${T("Outlet closing reports","Laporan tutup kedai","门店打烊报告")}</h2>
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}</div>
     <div class="sub" style="text-align:center">Data copied from the sheet at ${tm(d.synced)} (every 5 min)</div>`;
+    bekuCard("bekuT",true);
   });
 }
 
@@ -161,7 +186,9 @@ function prep(date){
       ${d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.req??""}</td><td><b>${r.make??""}</b></td><td>${r.made==null?"":(+r.made<+r.make?`<span style="color:var(--bad)">${r.made}</span>`:r.made)}</td>${d.cols.map(c=>`<td>${r.place[c.pid]??""}</td>`).join("")}</tr>`).join("")}
       <tr><th>Total</th><th>${tot("req")}</th><th>${tot("make")}</th><th>${tot("made")}</th>${d.cols.map(c=>`<th>${d.rows.reduce((s,r)=>s+(+r.place[c.pid]||0),0)}</th>`).join("")}</tr></table>
       ${d.made?`<p class="sub">Made report sent by ${esc(d.made.by)} at ${tm(d.made.at)}${d.made.src==="typed"?" (typed)":""}</p>`:""}
-      <p><button id="me">${d.made?"Change Made numbers":"Enter Made numbers"}</button></p></div>`;
+      <p><button id="me">${d.made?"Change Made numbers":"Enter Made numbers"}</button></p></div>
+    <div class="card" id="bekuP"><div class="skel"></div></div>`;
+    bekuCard("bekuP",false);
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>prep(b.dataset.d));
     $("#me").onclick=()=>madeForm(d);
   });
