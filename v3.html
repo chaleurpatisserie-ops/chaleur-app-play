@@ -197,16 +197,45 @@ function more(){
   $("#out").onclick=()=>{localStorage.removeItem(KT);Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k));location.href=OLD;};
 }
 
-function recipes(tab){
+/* Recipes: from the Recipe Master copy. Calculator inside each recipe: by cakes (product) or by grams (component). */
+function recipes(kind,id,arg){
   $("#ttl").textContent="Recipes";
-  if(!tab) return load("recipes",{},d=>{
-    $("#main").innerHTML=d.tabs.length?`<div class="card"><h2>${T("Recipe Master","Resepi","食谱")}</h2>${d.tabs.map(t=>`<div class="row"><div class="n"><a href="#recipes/${encodeURIComponent(t.tab)}">${esc(t.tab)}</a></div><span class="sub">${t.rows}</span></div>`).join("")}</div>`
-      :`<div class="card">The Recipe Master copy is still on its way. Try again in a few minutes.</div>`;
+  if(kind==="p") return load("recipeProduct",{id},d=>{
+    const n=+arg||+(localStorage.getItem("ca3.n."+id)||0)||10;
+    const draw=()=>{ const k=+$("#n").value||0; localStorage.setItem("ca3.n."+id,k);
+      $("#bl").innerHTML=d.build.map(b=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/c/${encodeURIComponent(b.component)}/${b.g?Math.round(b.g*k):""}">
+        <div class="n"><b>${esc(b.name)}</b><div class="sub">${esc(b.stage)}${b.cutter?" · cutter "+esc(b.cutter):""}${b.ahead?" · make ahead "+esc(b.ahead):""}</div></div>
+        <span class="pill">${b.g?Math.round(b.g*k).toLocaleString()+" g":"see notes"}</span></a>`).join(""); };
+    $("#main").innerHTML=`<p><a href="#recipes">← All recipes</a></p>
+      <div class="card"><h2>${esc(d.name)} ${/test/i.test(d.status)?'<span class="pill warn">TESTING</span>':""}</h2>
+      ${d.photo?`<img src="${esc(d.photo)}" alt="" style="width:100%;border-radius:12px;margin:4px 0 8px">`:""}
+      <label>${T("How many cakes?","Berapa kek?","做多少个？")}<input id="n" type="number" inputmode="numeric" min="1" value="${n}"></label>
+      <div id="bl"></div><div class="sub" style="margin-top:8px">Tap a part to open its recipe for that weight.</div></div>`;
+    $("#n").oninput=draw; draw();
   });
-  load("recipeTab",{tab},d=>{
-    const cols=d.rows.length?Object.keys(d.rows[0]).slice(0,6):[];
-    $("#main").innerHTML=`<p><a href="#recipes">← All recipe tabs</a></p><div class="card"><h2>${esc(d.tab)}</h2><div style="overflow-x:auto"><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>
-      ${d.rows.slice(0,300).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]??"")}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
+  if(kind==="c") return load("recipeComponent",{id},d=>{
+    const base=d.total_g||1, want=+arg||base;
+    const draw=()=>{ const g=+$("#g").value||0, f=g/base;
+      $("#ln").innerHTML=`<table><tr><th>Ingredient</th><th>g</th></tr>${d.lines.map(l=>`<tr><td>${l.group?`<span class="sub">${esc(l.group)}</span> `:""}${esc(l.name)}${l.notes?`<div class="sub">${esc(l.notes)}</div>`:""}</td><td><b>${(Math.round(l.g*f*10)/10).toLocaleString()}</b></td></tr>`).join("")}
+        <tr><th>Total</th><th>${Math.round(g).toLocaleString()}</th></tr></table>
+        ${d.max_g&&g>d.max_g?`<p class="al">More than one batch: the most per batch is ${(+d.max_g).toLocaleString()} g.</p>`:""}`; };
+    const c=d.cost;
+    $("#main").innerHTML=`<p><a href="javascript:history.back()">← Back</a></p>
+      <div class="card"><h2>${esc(d.name)} ${/test/i.test(d.status)?'<span class="pill warn">TESTING</span>':""}</h2><div class="sub">${esc(d.cat)}${d.bake?" · "+esc(d.bake):""}${d.vessel?" · "+esc(d.vessel):""}</div>
+      <label>${T("Batch weight (g)","Berat adunan (g)","批量重量（克）")}<input id="g" type="number" inputmode="decimal" value="${Math.round(want)}"></label>
+      <div class="seg"><button data-f="0.5">½</button><button data-f="1">1 batch</button><button data-f="2">2×</button><button data-f="3">3×</button></div>
+      <div id="ln"></div></div>
+      <div class="card"><h2>${T("Method","Cara","做法")}</h2><div style="white-space:pre-wrap">${esc(d.method||"Not written yet.")}</div>
+      ${d.critical?`<p class="al">${esc(d.critical)}</p>`:""}${d.storage||d.shelf?`<p class="sub">${esc(d.storage)} ${d.shelf?"· keeps "+esc(d.shelf):""}</p>`:""}</div>
+      ${c?`<div class="card"><h2>Cost (office only)</h2><div class="row"><div class="n">Ingredients</div>RM ${c.ingredients.toFixed(2)}</div><div class="row"><div class="n">Misc 15%</div>RM ${c.misc15.toFixed(2)}</div><div class="row"><div class="n">Extra 5%</div>RM ${c.extra5.toFixed(2)}</div><div class="row"><div class="n"><b>Total for 1 batch</b></div><b>RM ${c.total.toFixed(2)}</b></div>${c.per_kg?`<div class="sub">RM ${c.per_kg.toFixed(2)} per kg</div>`:""}</div>`:""}`;
+    $("#g").oninput=draw; document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{$("#g").value=Math.round(base*(+b.dataset.f));draw();}); draw();
+  });
+  load("recipes",{},d=>{
+    const list=(q)=>{ q=(q||"").toLowerCase();
+      $("#rl").innerHTML=`<div class="card"><h2>${T("Cakes","Kek","蛋糕")}</h2>${d.products.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/p/${encodeURIComponent(p.id)}"><div class="n">${esc(p.name)}</div>${/test/i.test(p.status)?'<span class="pill warn">TESTING</span>':""}</a>`).join("")||'<div class="sub">None.</div>'}</div>
+        <div class="card"><h2>${T("Parts (sponge, mousse, glaze…)","Komponen","部件")}</h2>${d.components.filter(c=>!q||c.name.toLowerCase().includes(q)).map(c=>`<a class="row" style="text-decoration:none;color:inherit" href="#recipes/c/${encodeURIComponent(c.id)}"><div class="n">${esc(c.name)}<div class="sub">${esc(c.cat)}</div></div>${/test/i.test(c.status)?'<span class="pill warn">TESTING</span>':""}</a>`).join("")}</div>`; };
+    $("#main").innerHTML=`<input id="q" type="search" placeholder="Search recipes · Cari · 搜索"><div id="rl"></div>`;
+    $("#q").oninput=e=>list(e.target.value); list("");
   });
 }
 
@@ -249,7 +278,7 @@ async function route(){
   const [p,...rest]=(location.hash.slice(1)||"today").split("/");
   navDraw(["recipes","calendar","bills"].includes(p)?"more":p);
   if(!CAT){CAT=cached("catalog",{}); api("catalog",{}).then(c=>{CAT=c;}).catch(()=>{});}
-  const go={today,prep,delivery,outlets,more,recipes:()=>recipes(rest[0]&&decodeURIComponent(rest[0])),calendar,bills}[p]||today;
+  const go={today,prep,delivery,outlets,more,recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
   window.scrollTo(0,0); go();
 }
 addEventListener("hashchange",route);
