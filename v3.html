@@ -520,7 +520,7 @@ async function job(kind,part){
       try{ JPH[i.dataset.ph]=await shrinkImg(f); }catch(e){ toast("That photo could not be read. Try again.",true); } draw(); });
     document.querySelectorAll("[data-f]").forEach(i=>{ const ev=i.type==="checkbox"?"onchange":"oninput"; i[ev]=()=>{ const [a,b,c]=i.dataset.f.split("|"); const o=c!=null?((s[a]=s[a]||{})[b]=s[a][b]||{}):(s[a]=s[a]||{}); o[c!=null?c:b]=i.type==="checkbox"?i.checked:i.value;
       if(i.dataset.redraw) draw(); else { const p=i.closest("[data-pill]"); if(p&&part==="eq") p.querySelector(".tp").innerHTML=eqP(info.conf.equipment.find(e=>e.id===b),s.equip[b],info); keep(); } }; });
-    document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("|"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
+    document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("~"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
     document.querySelectorAll("[data-addc]").forEach(btn=>btn.onclick=()=>{ const pid=$("#addp").value, c=$("#addc").value; if(!pid)return; const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=part==="display"?{w:"",q:""}:{w:"",b:""}; s.order.push(k);} draw(); keep(); });
     document.querySelectorAll("[data-evadd]").forEach(btn=>btn.onclick=()=>{ s.ev.push(part==="display"?{name:"",colour:"",q:""}:{name:"",colour:"",w:"",b:""}); draw(); keep(); });
     document.querySelectorAll("[data-evrm]").forEach(btn=>btn.onclick=()=>{ s.ev.splice(+btn.dataset.evrm,1); draw(); keep(); });
@@ -575,7 +575,7 @@ function jBody(kind,part,s,info){
       :`<div class="card"><p class="sub">No outlet deliveries today.</p></div>`; }
   /* display (opening) / count (closing) */
   const open=part==="display", F=open?[["w","Wastage","Buang"],["q","Available","Ada"]]:[["w","Waste","Buang"],["b","Left","Baki"]];
-  const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}|${f}|-1" aria-label="minus">−</button><b>${esc(v||"0")}</b><button type="button" class="ghost" data-step="${esc(k)}|${f}|1" aria-label="plus">+</button></div>`;
+  const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}~${f}~-1" aria-label="minus">−</button><b>${esc(v||"0")}</b><button type="button" class="ghost" data-step="${esc(k)}~${f}~1" aria-label="plus">+</button></div>`;
   const wn=Object.values(s.rows).reduce((a,x)=>a+(+x.w||0),0)+s.ev.reduce((a,x)=>a+(+x.w||0),0);
   const ex={}; ((info.expClose&&info.expClose.lines)||[]).forEach(l=>{ex[l.productId+"|"+l.colour]=l.qty;});
   return `<div class="card"><div class="sub">${open?"<b>Wastage</b> = thrown away this morning. <b>Available</b> = all the stock you have now, display included.":"<b>Waste</b> = thrown away or damaged. <b>Left</b> = still on the display."} Empty = 0.</div>
