@@ -72,6 +72,8 @@ label{font-weight:600;font-size:14px}
 .cnt{border-top:1px solid var(--cline);padding:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .stp{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;margin-top:4px}.stp input{text-align:center;font-size:20px;font-weight:600;margin:0;padding:6px;min-height:48px}.stp button{min-height:48px;padding:0;font-size:22px}
 .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+table.grid7{border-collapse:collapse;width:100%;font-size:13px}table.grid7 th{font-weight:600;color:var(--muted);padding:4px 2px;text-align:center}table.grid7 td{padding:3px 2px;text-align:center}table.grid7 td:first-child{text-align:left;white-space:nowrap;padding-right:8px}
+.g7{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:700;text-decoration:none}.g7.ok{background:var(--ok-bg);color:var(--ok-tx)}.g7.warn{background:var(--warn-bg);color:var(--warn-tx)}.g7.bad{background:var(--bad-bg);color:var(--bad-tx)}
 </style></head>
 <body>
 <div class="play">PLAYGROUND · NEW APP (v3) · test copy, same data as live</div>
@@ -215,12 +217,13 @@ function today(){
         <h3>Opening · by ${J.openBy} <span class="pill ${n(J.opening)===J.opening.length?"ok":""}" style="margin-left:6px">${n(J.opening)}/${J.opening.length}</span></h3>${J.opening.map(p=>row("opening",p)).join("")}
         <h3>Closing · aim ${J.closeBy} <span class="pill ${n(J.closing)===J.closing.length?"ok":""}" style="margin-left:6px">${n(J.closing)}/${J.closing.length}</span></h3>${J.closing.map(p=>row("closing",p)).join("")}
         ${J.tasks&&J.tasks.length?`<h3>Special tasks</h3>${J.tasks.map(t=>`<div class="row"><div class="n"><b>${esc(t.title)}</b><div class="sub">${esc(t.detail)}${t.date?" · due "+fmtD(t.date):""}</div></div></div>`).join("")}`:""}</div>`; })():""}
+    ${d.me.office?`<div class="card" id="needT"><div class="skel"></div></div>`:""}
     <div class="card" id="bekuT"><div class="skel"></div></div>
     <div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
       <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">See the counts</a></p></div>
     <div class="sub" style="text-align:center">Updated ${tm(d.synced)} · refreshes every 5 min</div>`;
-    bekuCard("bekuT",true);
+    bekuCard("bekuT",true); if(d.me.office) needCard("needT");
   });
 }
 
@@ -333,8 +336,8 @@ function outlets(pid,date){
     $("#main").innerHTML=`<div class="seg">${places.map(p=>`<button class="${p.id===pid?"on":""}" data-p="${p.id}">${esc(p.name)}</button>`).join("")}</div>
     <div class="card">${sec("outlets","Closing count · "+fmtD(d.date),"Kiraan tutup","打烊盘点")}
       ${d.sent?`<div class="sub">Sent by ${esc(d.by)} at ${tm(d.at)}${d.pdf?` · <a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF</a>`:""}</div>
-      <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>Sold</th></tr>
-      ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td></tr>`).join("")}</table>
+      <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>Sold</th><th>Missing</th></tr>
+      ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td><td>${c.diff>0?`<span class="pill warn">${c.diff}</span>`:c.diff<0?`<span class="pill">+${-c.diff}</span>`:""}</td></tr>`).join("")}</table>
       ${d.note?`<p class="sub">Note: ${esc(d.note)}</p>`:""}`:`<span class="pill warn">${T("Not sent yet","Belum dihantar","尚未提交")}</span>
         <p class="sub">Outlet staff send it each night with the outlet's own QR link (no sign-in). The 4 daily group reminders still go out.</p>`}</div>
     <div class="row" style="gap:6px"><button class="btn ghost" data-dd="-1">◀ Day before</button><button class="btn ghost" data-dd="1">Next day ▶</button></div>`;
@@ -443,12 +446,38 @@ function leaveForm(){
   };
 }
 
+/* ---------- office: Needs you (only what someone must do) + last 7 nights of outlet closing reports ---------- */
+async function needCard(id){ const el=$("#"+id); if(!el) return;
+  const draw=d=>{ const el=$("#"+id); if(!el) return; const P=d.places||[], days=(d.closings.days||[]).slice().reverse();
+    el.innerHTML=`${sec("office","Needs you","Perlu tindakan","需要处理",`<span class="pill ${d.need.some(n=>n.bad)?"bad":d.need.length?"warn":"ok"}">${d.need.length||"All done"}</span>`)}
+      ${d.need.length?d.need.slice(0,6).map(n=>`<a class="row" href="${esc(n.go||"#today")}"><div class="n"><div class="al ${n.bad?"bad":""}" style="margin:0">${esc(n.text)}</div></div><span class="go" style="width:30px;height:30px;font-size:18px">›</span></a>`).join("")+(d.need.length>6?`<div class="sub">and ${d.need.length-6} more</div>`:""):`<p class="sub">Nothing waiting. Closing reports, bills and leave are up to date.</p>`}
+      <h3>Outlet closing reports · last 7 nights</h3>
+      <div style="overflow-x:auto"><table class="grid7"><tr><th></th>${days.map(x=>`<th>${["S","M","T","W","T","F","S"][new Date(x+"T00:00:00Z").getUTCDay()]}<br><small>${+x.slice(8)}</small></th>`).join("")}</tr>
+      ${P.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${days.map(x=>{ const c=(d.closings.places[p.id]||{})[x]; return `<td><a href="#outlets/${esc(p.id)}/${x}" title="${c?esc(c.by)+" "+tm(c.at):"not sent"}" class="g7 ${c?(c.missing?"warn":"ok"):"bad"}">${c?(c.missing?"!":"✓"):"✕"}</a></td>`; }).join("")}</tr>`).join("")}</table></div>
+      <div class="sub">✓ sent · ! cakes not accounted for · ✕ not sent. Tap a day to see the counts.</div>`; };
+  load("office",{},draw); }
+
 function bills(){
   $("#ttl").textContent="Weekly bills";
-  load("bills",{},d=>{
-    $("#main").innerHTML=`<div class="card"><h2>Week from ${fmtD(d.week)}</h2>${d.places.map(p=>`<div class="row"><div class="n"><b>${esc(plName(p.pid))}</b><div class="sub">${p.reports} closing reports · ${p.dos} DOs</div></div><span class="pill ${p.inBukku===p.dos?"ok":"warn"}">${p.inBukku}/${p.dos} in Bukku</span></div>`).join("")}</div>
-      <p><a class="btn ghost" href="office.html">Make Bukku drafts (current office app)</a></p>
-      <div class="sub">Payments stay in Bukku.</div>`;
+  load("billsWeeks",{},d=>{
+    const by={}; d.bills.forEach(b=>(by[b.week]=by[b.week]||[]).push(b));
+    const st=b=>b.inBukku?`<span class="pill ok">Draft in Bukku</span>`:b.auto&&b.auto.err?`<span class="pill bad">Not sent</span>`:b.status==="issued"?`<span class="pill warn">Ready, not in Bukku</span>`:b.auto&&b.auto.due?`<span class="pill">Auto-bill ${fmtD(b.auto.due)}</span>`:`<span class="pill">Not issued yet</span>`;
+    const rm=v=>v==null?"":"RM "+(+v).toFixed(2);
+    $("#main").innerHTML=`<div class="card">${sec("office","Weekly bills","Bil mingguan","每周账单")}<div class="sub">The Auto-bill makes each outlet's INV, CF and CN every Monday and sends them to Bukku as drafts. Payments stay in Bukku.</div></div>
+    ${d.weeks.filter(w=>by[w]).map(w=>`<div class="card"><h2 style="font-size:21px">Week from ${fmtD(w)}</h2>${by[w].map(b=>`<div class="cnt">
+      <div class="row" style="border:0;padding:0"><div class="n"><b>${esc(plName(b.pid))}</b><div class="sub">${b.reports} closing reports · ${b.dos} DOs${b.inv?` · ${esc(b.inv)}${b.cf?", "+esc(b.cf):""}${b.cn?", "+esc(b.cn):""}`:""}</div></div>${st(b)}</div>
+      ${b.totals?`<div class="sub" style="margin-top:4px">Invoice ${rm(b.totals.inv)} · CF ${rm(b.totals.cf)} · CN −${rm(b.totals.cn).slice(3)} · <b>Net ${rm(b.totals.net)}</b></div>`:""}
+      ${b.inBukku?`<div class="sub">Sent ${esc(b.sentAt)} by ${esc(b.sentBy)}</div>`:""}
+      ${b.auto&&b.auto.err&&!b.inBukku?`<div class="al bad">${esc(b.auto.err)}</div>`:""}
+      ${(b.auto&&b.auto.soft||[]).map(x=>`<div class="al">${esc(x)}</div>`).join("")}
+      ${b.status==="issued"&&!b.inBukku?`<button data-bill="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Send to Bukku (draft)","Hantar ke Bukku","发送到 Bukku")}</button>`:""}
+      ${b.doLeft.length?`<div class="sub" style="margin-top:8px">Delivered DOs not in Bukku:</div>${b.doLeft.map(x=>`<div class="row"><div class="n">${esc(x.no)} · ${fmtD(x.date)}</div><button class="ghost" data-do="${esc(b.pid)}_${esc(b.week)}|${esc(x.id)}" style="min-height:40px">Send to Bukku</button></div>`).join("")}`:""}
+      ${b.status!=="issued"&&w<d.weeks[0]?`<p style="margin:8px 0 0"><a class="btn ghost" href="office.html" style="width:100%">Settle this week in the office app</a></p>`:""}
+      </div>`).join("")}</div>`).join("")}`;
+    document.querySelectorAll("[data-bill]").forEach(b=>b.onclick=async()=>{ const [pid,ws]=b.dataset.bill.split("|"); b.disabled=true; b.textContent="Sending…";
+      try{ const r=await save("bukkuSendBill",pid,ws); toast((r&&r.msg)||"Sent to Bukku as a draft."); fresh("billsWeeks",{},()=>bills()); }catch(e){ b.disabled=false; b.textContent="Send to Bukku (draft)"; if(e.message!=="signin") toast(e.message,true); } });
+    document.querySelectorAll("[data-do]").forEach(b=>b.onclick=async()=>{ const [wid,id]=b.dataset.do.split("|"); b.disabled=true; b.textContent="Sending…";
+      try{ const r=await save("bukkuSendDO",wid,id); toast((r&&r.msg)||"DO sent to Bukku."); b.closest(".row").remove(); }catch(e){ b.disabled=false; b.textContent="Send to Bukku"; if(e.message!=="signin") toast(e.message,true); } });
   });
 }
 
@@ -614,7 +643,7 @@ async function route(){
   const [p,...rest]=(location.hash.slice(1)||"today").split("/");
   navDraw(["recipes","calendar","bills"].includes(p)?"more":p==="job"?"today":p);
   if(!CAT){CAT=cached("catalog",{}); api("catalog",{}).then(c=>{CAT=c;}).catch(()=>{});}
-  const go={today,prep,delivery,outlets,more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
+  const go={today,prep,delivery,outlets:()=>outlets(rest[0],rest[1]),more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
   $("#who").textContent=whoLine(); window.scrollTo(0,0); go();
 }
 addEventListener("hashchange",route);
