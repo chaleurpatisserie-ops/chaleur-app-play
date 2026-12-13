@@ -193,13 +193,12 @@ function today(){
     const sevs=d.alerts.filter(a=>a.sev==="bad"), warns=d.alerts.filter(a=>a.sev!=="bad");
     const pct=d.prep.total?Math.min(100,Math.round(d.prep.made/d.prep.total*100)):0;
     $("#main").innerHTML=`
-    ${sevs.length||warns.length?`<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项")}
-      ${sevs.map(a=>`<div class="al bad">${esc(a.text)}</div>`).join("")}
-      ${warns.slice(0,4).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}
-      ${warns.length>4?`<details><summary class="sub" style="cursor:pointer;padding:6px 0">${warns.length-4} more</summary>${warns.slice(4).map(a=>`<div class="al">${esc(a.text)}</div>`).join("")}</details>`:""}</div>`:""}
     <a class="tile" href="#prep" style="margin-bottom:14px">${ico("kitchen")}<div class="n"><b>${T("Prep list","Senarai prep","备料清单")}</b>
       <div class="sub" style="margin-top:4px">${d.prep.made} of ${d.prep.total} made · ${d.prep.cakes} cakes · ${d.prep.locked?"locked "+tm(d.prep.at):"not locked yet"}</div>
       <div style="height:8px;border-radius:4px;background:var(--seg);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--gold)"></i></div></div><span class="go">›</span></a>
+    ${sevs.length||warns.length?(()=>{ const all=[...sevs.map(a=>[1,a]),...warns.map(a=>[0,a])], top=all.slice(0,3), rest=all.slice(3), one=([b,a])=>`<div class="al ${b?"bad":""}">${esc(a.text)}</div>`;
+      return `<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项",`<span class="pill ${sevs.length?"bad":"warn"}">${all.length}</span>`)}${top.map(one).join("")}
+      ${rest.length?`<details><summary style="cursor:pointer;padding:8px 0;font-weight:600;color:var(--accent)">Show ${rest.length} more</summary>${rest.map(one).join("")}</details>`:""}</div>`; })():""}
     <div class="card" id="bekuT"><div class="skel"></div></div>
     <div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
