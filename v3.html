@@ -336,7 +336,7 @@ function outlets(pid,date){
     $("#main").innerHTML=`<div class="seg">${places.map(p=>`<button class="${p.id===pid?"on":""}" data-p="${p.id}">${esc(p.name)}</button>`).join("")}</div>
     <div class="card">${sec("outlets","Closing count · "+fmtD(d.date),"Kiraan tutup","打烊盘点")}
       ${d.sent?`<div class="sub">Sent by ${esc(d.by)} at ${tm(d.at)}${d.pdf?` · <a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF</a>`:""}</div>
-      <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>Sold</th><th>Missing</th></tr>
+      <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>POS sold</th><th>Not on POS</th></tr>
       ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td><td>${c.diff>0?`<span class="pill warn">${c.diff}</span>`:c.diff<0?`<span class="pill">+${-c.diff}</span>`:""}</td></tr>`).join("")}</table>
       ${d.note?`<p class="sub">Note: ${esc(d.note)}</p>`:""}`:`<span class="pill warn">${T("Not sent yet","Belum dihantar","尚未提交")}</span>
         <p class="sub">Outlet staff send it each night with the outlet's own QR link (no sign-in). The 4 daily group reminders still go out.</p>`}</div>
@@ -450,11 +450,11 @@ function leaveForm(){
 async function needCard(id){ const el=$("#"+id); if(!el) return;
   const draw=d=>{ const el=$("#"+id); if(!el) return; const P=d.places||[], days=(d.closings.days||[]).slice().reverse();
     el.innerHTML=`${sec("office","Needs you","Perlu tindakan","需要处理",`<span class="pill ${d.need.some(n=>n.bad)?"bad":d.need.length?"warn":"ok"}">${d.need.length||"All done"}</span>`)}
-      ${d.need.length?d.need.slice(0,6).map(n=>`<a class="row" href="${esc(n.go||"#today")}"><div class="n"><div class="al ${n.bad?"bad":""}" style="margin:0">${esc(n.text)}</div></div><span class="go" style="width:30px;height:30px;font-size:18px">›</span></a>`).join("")+(d.need.length>6?`<div class="sub">and ${d.need.length-6} more</div>`:""):`<p class="sub">Nothing waiting. Closing reports, bills and leave are up to date.</p>`}
+      ${d.need.length?d.need.slice(0,6).map(n=>`<a class="row" href="${esc(n.go||"#today")}"><div class="n"><div class="al ${n.bad?"bad":""}" style="margin:0">${esc(String(n.text).replace("not accounted for last night","gone last night but not on the POS"))}</div></div><span class="go" style="width:30px;height:30px;font-size:18px">›</span></a>`).join("")+(d.need.length>6?`<div class="sub">and ${d.need.length-6} more</div>`:""):`<p class="sub">Nothing waiting. Closing reports, bills and leave are up to date.</p>`}
       <h3>Outlet closing reports · last 7 nights</h3>
       <div style="overflow-x:auto"><table class="grid7"><tr><th></th>${days.map(x=>`<th>${["S","M","T","W","T","F","S"][new Date(x+"T00:00:00Z").getUTCDay()]}<br><small>${+x.slice(8)}</small></th>`).join("")}</tr>
       ${P.map(p=>`<tr><td><b>${esc(p.name)}</b></td>${days.map(x=>{ const c=(d.closings.places[p.id]||{})[x]; return `<td><a href="#outlets/${esc(p.id)}/${x}" title="${c?esc(c.by)+" "+tm(c.at):"not sent"}" class="g7 ${c?(c.missing?"warn":"ok"):"bad"}">${c?(c.missing?"!":"✓"):"✕"}</a></td>`; }).join("")}</tr>`).join("")}</table></div>
-      <div class="sub">✓ sent · ! cakes not accounted for · ✕ not sent. Tap a day to see the counts.</div>`; };
+      <div class="sub">✓ sent · ! some cakes gone but not on the POS · ✕ not sent. Tap a day to see the counts.</div>`; };
   load("office",{},draw); }
 
 function bills(){
