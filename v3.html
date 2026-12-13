@@ -520,8 +520,8 @@ async function job(kind,part){
       try{ JPH[i.dataset.ph]=await shrinkImg(f); }catch(e){ toast("That photo could not be read. Try again.",true); } draw(); });
     document.querySelectorAll("[data-f]").forEach(i=>{ const ev=i.type==="checkbox"?"onchange":"oninput"; i[ev]=()=>{ const [a,b,c]=i.dataset.f.split("|"); const o=c!=null?((s[a]=s[a]||{})[b]=s[a][b]||{}):(s[a]=s[a]||{}); o[c!=null?c:b]=i.type==="checkbox"?i.checked:i.value;
       if(i.dataset.redraw) draw(); else { const p=i.closest("[data-pill]"); if(p&&part==="eq") p.querySelector(".tp").innerHTML=eqP(info.conf.equipment.find(e=>e.id===b),s.equip[b],info); keep(); } }; });
-    document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("~"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
-    document.querySelectorAll("[data-num]").forEach(i=>i.oninput=()=>{ const [k,f]=i.dataset.num.split("~"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=i.value; keep(); });
+    document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("~"), r=(k.startsWith("ev")&&!k.includes("|"))?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
+    document.querySelectorAll("[data-num]").forEach(i=>i.oninput=()=>{ const [k,f]=i.dataset.num.split("~"), r=(k.startsWith("ev")&&!k.includes("|"))?s.ev[+k.slice(2)]:s.rows[k]; r[f]=i.value; keep(); });
     document.querySelectorAll("[data-addc]").forEach(btn=>btn.onclick=()=>{ const pid=$("#addp").value, c=$("#addc").value; if(!pid)return; const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=part==="display"?{w:"",q:""}:{w:"",b:""}; s.order.push(k);} draw(); keep(); });
     document.querySelectorAll("[data-evadd]").forEach(btn=>btn.onclick=()=>{ s.ev.push(part==="display"?{name:"",colour:"",q:""}:{name:"",colour:"",w:"",b:""}); draw(); keep(); });
     document.querySelectorAll("[data-evrm]").forEach(btn=>btn.onclick=()=>{ s.ev.splice(+btn.dataset.evrm,1); draw(); keep(); });
