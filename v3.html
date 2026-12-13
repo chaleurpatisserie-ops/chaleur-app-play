@@ -70,7 +70,7 @@ label{font-weight:600;font-size:14px}
 .phx img{width:100%;max-height:220px;object-fit:cover;border-radius:12px}.phb{width:100%;text-align:center;cursor:pointer}
 .chk{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--row);border:1.5px solid var(--cline);font-weight:600;margin:6px 0}.chk input{width:24px;height:24px;min-height:0;margin:0;flex:none}
 .cnt{border-top:1px solid var(--cline);padding:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-.stp{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;margin-top:4px}.stp b{text-align:center;font-size:22px}.stp button{min-height:48px;padding:0;font-size:22px}
+.stp{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;margin-top:4px}.stp input{text-align:center;font-size:20px;font-weight:600;margin:0;padding:6px;min-height:48px}.stp button{min-height:48px;padding:0;font-size:22px}
 .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style></head>
 <body>
@@ -521,6 +521,7 @@ async function job(kind,part){
     document.querySelectorAll("[data-f]").forEach(i=>{ const ev=i.type==="checkbox"?"onchange":"oninput"; i[ev]=()=>{ const [a,b,c]=i.dataset.f.split("|"); const o=c!=null?((s[a]=s[a]||{})[b]=s[a][b]||{}):(s[a]=s[a]||{}); o[c!=null?c:b]=i.type==="checkbox"?i.checked:i.value;
       if(i.dataset.redraw) draw(); else { const p=i.closest("[data-pill]"); if(p&&part==="eq") p.querySelector(".tp").innerHTML=eqP(info.conf.equipment.find(e=>e.id===b),s.equip[b],info); keep(); } }; });
     document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("~"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
+    document.querySelectorAll("[data-num]").forEach(i=>i.oninput=()=>{ const [k,f]=i.dataset.num.split("~"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=i.value; keep(); });
     document.querySelectorAll("[data-addc]").forEach(btn=>btn.onclick=()=>{ const pid=$("#addp").value, c=$("#addc").value; if(!pid)return; const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=part==="display"?{w:"",q:""}:{w:"",b:""}; s.order.push(k);} draw(); keep(); });
     document.querySelectorAll("[data-evadd]").forEach(btn=>btn.onclick=()=>{ s.ev.push(part==="display"?{name:"",colour:"",q:""}:{name:"",colour:"",w:"",b:""}); draw(); keep(); });
     document.querySelectorAll("[data-evrm]").forEach(btn=>btn.onclick=()=>{ s.ev.splice(+btn.dataset.evrm,1); draw(); keep(); });
@@ -575,7 +576,7 @@ function jBody(kind,part,s,info){
       :`<div class="card"><p class="sub">No outlet deliveries today.</p></div>`; }
   /* display (opening) / count (closing) */
   const open=part==="display", F=open?[["w","Wastage","Buang"],["q","Available","Ada"]]:[["w","Waste","Buang"],["b","Left","Baki"]];
-  const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}~${f}~-1" aria-label="minus">−</button><b>${esc(v||"0")}</b><button type="button" class="ghost" data-step="${esc(k)}~${f}~1" aria-label="plus">+</button></div>`;
+  const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}~${f}~-1" aria-label="minus">−</button><input data-num="${esc(k)}~${f}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(v||"")}"><button type="button" class="ghost" data-step="${esc(k)}~${f}~1" aria-label="plus">+</button></div>`;
   const wn=Object.values(s.rows).reduce((a,x)=>a+(+x.w||0),0)+s.ev.reduce((a,x)=>a+(+x.w||0),0);
   const ex={}; ((info.expClose&&info.expClose.lines)||[]).forEach(l=>{ex[l.productId+"|"+l.colour]=l.qty;});
   return `<div class="card"><div class="sub">${open?"<b>Wastage</b> = thrown away this morning. <b>Available</b> = all the stock you have now, display included.":"<b>Waste</b> = thrown away or damaged. <b>Left</b> = still on the display."} Empty = 0.</div>
