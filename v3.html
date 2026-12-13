@@ -284,7 +284,8 @@ function outlets(pid,date){
       ${d.sent?`<div class="sub">Sent by ${esc(d.by)} at ${tm(d.at)}${d.pdf?` · <a href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF</a>`:""}</div>
       <table><tr><th>Cake</th><th>Had</th><th>Waste</th><th>Left</th><th>Sold</th></tr>
       ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td></tr>`).join("")}</table>
-      ${d.note?`<p class="sub">Note: ${esc(d.note)}</p>`:""}`:`<span class="pill warn">${T("Not sent yet","Belum dihantar","尚未提交")}</span>`}</div>
+      ${d.note?`<p class="sub">Note: ${esc(d.note)}</p>`:""}`:`<span class="pill warn">${T("Not sent yet","Belum dihantar","尚未提交")}</span>
+        <p class="sub">Outlet staff send it each night with the outlet's own QR link (no sign-in). The 4 daily group reminders still go out.</p>`}</div>
     <div class="row" style="gap:6px"><button class="btn ghost" data-dd="-1">◀ Day before</button><button class="btn ghost" data-dd="1">Next day ▶</button></div>`;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>outlets(b.dataset.p,date));
     document.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{const x=new Date(date+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+(+b.dataset.dd));outlets(pid,x.toISOString().slice(0,10));});
@@ -348,16 +349,55 @@ function recipes(kind,id,arg){
 function calendar(){
   $("#ttl").textContent="Team calendar";
   load("calendar",{},d=>{
-    $("#main").innerHTML=`<div class="card"><h2>${T("Holidays this month","Cuti umum","公共假期")}</h2>
+    const SL={M:"Morning",P:"Production",F:"Full day",O:"Off"}, DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const rota=(d.staff.find(x=>x.kind==="rota"&&x.data&&x.data.people)||{}).data;
+    const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
+    const leave=d.staff.filter(x=>/^(leave|mc)$/i.test(x.kind||"")||(x.data&&x.data.from&&x.data.status)).map(x=>({kind:x.kind,...(x.data||{})}))
+      .filter(l=>l.to>=today&&l.status!=="cancelled"&&l.status!=="rejected").sort((a,b)=>String(a.from).localeCompare(b.from));
+    const stP=st=>st==="approved"?`<span class="pill ok">Approved</span>`:st==="pending"||st==="team"||st==="ready"?`<span class="pill warn">Waiting</span>`:`<span class="pill">${esc(st||"")}</span>`;
+    $("#main").innerHTML=`
+    <div class="card"><h2>${T("Apply for leave","Mohon cuti","申请请假")}</h2>
+      <div class="sub">1 to 3 days in a row. Your team and Alfred see it at once.</div>
+      <p><button id="lv">Apply for leave</button></p></div>
+    <div class="card"><h2>${T("Leave coming up","Cuti akan datang","即将请假")}</h2>
+      ${leave.length?leave.map(l=>`<div class="row"><div class="n"><b>${esc(l.name||l.who||l.key||"")}</b><div class="sub">${fmtD(l.from)}${l.to&&l.to!==l.from?" – "+fmtD(l.to):""}${l.kind==="mc"?" · MC":""}${l.reason?" · "+esc(l.reason):""}</div></div>${stP(l.status)}</div>`).join(""):`<div class="sub">No leave booked.</div>`}</div>
+    <div class="card"><h2>${T("Normal week","Minggu biasa","常规班次")}</h2>
+      ${rota?`<table><tr><th>Name</th>${DAYS.map(x=>`<th>${x}</th>`).join("")}</tr>${Object.keys(rota.people).map(n=>`<tr><td>${esc(n)}</td>${rota.people[n].map(c=>`<td title="${esc(SL[c]||c)}">${c==="O"?`<span class="muted">Off</span>`:esc(c||"")}</td>`).join("")}</tr>`).join("")}</table>
+      <div class="sub">M = morning · P = production · F = full day</div>`:`<div class="sub">No week set yet.</div>`}</div>
+    <div class="card"><h2>${T("Holidays this month","Cuti umum","公共假期")}</h2>
       ${d.holidays.length?d.holidays.map(h=>`<div class="row"><div class="n">${esc(h.name)}<div class="sub">${esc(h.region)} · ${esc(h.type)}</div></div><span class="pill">${fmtD(h.date)}</span></div>`).join(""):`<div class="sub">None.</div>`}</div>
-      <div class="card"><h2>${T("Leave & shifts","Cuti & syif","请假与班次")}</h2><div class="sub">Shown here in the next step. Use the current app for leave for now.</div></div>`;
+    <p><a class="btn ghost" href="${OLD}#cal">Votes, approvals and day changes (current app)</a></p>`;
+    $("#lv").onclick=leaveForm;
   });
+}
+function leaveForm(){
+  const tok=nonce(), w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+  w.innerHTML=`<div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow:auto"><h2>${T("Apply for leave","Mohon cuti","申请请假")}</h2>
+    <label class="sub">From · Dari · 从</label><input type="date" id="lf">
+    <label class="sub">To · Hingga · 到</label><input type="date" id="lt">
+    <label class="sub">Reason · Sebab · 原因</label><input id="lr" maxlength="300" placeholder="Why do you need leave?">
+    <div class="seg">${["Family matter","Personal appointment","Holiday / trip"].map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+    <p><button id="ls" style="width:100%">Send</button></p><p><button id="lc" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+  document.body.appendChild(w);
+  const f=w.querySelector("#lf"), t=w.querySelector("#lt"), r=w.querySelector("#lr");
+  f.onchange=()=>{ if(!t.value||t.value<f.value)t.value=f.value; };
+  w.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ r.value=b.dataset.r; w.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("on",x===b)); });
+  w.querySelector("#lc").onclick=()=>w.remove();
+  w.querySelector("#ls").onclick=async e=>{
+    if(!f.value){toast("Pick the first day.",true);return;} if(r.value.trim().length<3){toast("Tap a reason or write why.",true);return;}
+    e.target.disabled=true;
+    try{ await save("calLeaveApply",{from:f.value,to:t.value||f.value,reason:r.value.trim(),token:tok}); w.remove(); toast("Sent. Your team and Alfred will see it."); fresh("calendar",{},()=>calendar()); }
+    catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); }
+  };
 }
 
 function bills(){
   $("#ttl").textContent="Weekly bills";
   load("bills",{},d=>{
-    $("#main").innerHTML=`<div class="card"><h2>Week from ${fmtD(d.week)}</h2>${d.places.map(p=>`<div class="row"><div class="n"><b>${esc(plName(p.pid))}</b><div class="sub">${p.reports} closing reports · ${p.dos} DOs</div></div><span class="pill ${p.inBukku===p.dos?"ok":"warn"}">${p.inBukku}/${p.dos} in Bukku</span></div>`).join("")}</div>`;
+    $("#main").innerHTML=`<div class="card"><h2>Week from ${fmtD(d.week)}</h2>${d.places.map(p=>`<div class="row"><div class="n"><b>${esc(plName(p.pid))}</b><div class="sub">${p.reports} closing reports · ${p.dos} DOs</div></div><span class="pill ${p.inBukku===p.dos?"ok":"warn"}">${p.inBukku}/${p.dos} in Bukku</span></div>`).join("")}</div>
+      <p><a class="btn ghost" href="office.html">Make Bukku drafts (current office app)</a></p>
+      <div class="sub">Payments stay in Bukku.</div>`;
   });
 }
 
