@@ -66,6 +66,12 @@ label{font-weight:600;font-size:14px}
 .speed{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
 @media (prefers-color-scheme:dark){:root{--ground:#161012;--paper:#201719;--ink:#f2e9e6;--muted:#b9a8aa;--line:#3a2c2f;--cline:#35282b;--soft:#3a2227;--accent:#e4a1ac;--accent-ink:#1b1113;--acc-sh:#9c5a66;--seg:#2c2124;--row:#271c1f;--ok-bg:#16301f;--ok-tx:#8fd3a5;--warn-bg:#3a2a12;--warn-tx:#f0b85a;--bad-bg:#3d1b18;--bad-tx:#ff9a8c}
   .al{color:#f6dcae}.al.bad{color:#ffd0c8}}
+.phx{border:1.5px dashed var(--line);border-radius:16px;padding:12px;margin:10px 0;display:grid;gap:8px}.phx.on{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.phx img{width:100%;max-height:220px;object-fit:cover;border-radius:12px}.phb{width:100%;text-align:center;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--row);border:1.5px solid var(--cline);font-weight:600;margin:6px 0}.chk input{width:24px;height:24px;min-height:0;margin:0;flex:none}
+.cnt{border-top:1px solid var(--cline);padding:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.stp{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:6px;margin-top:4px}.stp b{text-align:center;font-size:22px}.stp button{min-height:48px;padding:0;font-size:22px}
+.dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style></head>
 <body>
 <div class="play">PLAYGROUND · NEW APP (v3) · test copy, same data as live</div>
@@ -203,7 +209,7 @@ function today(){
     ${d.jobs?(()=>{ const J=d.jobs, chk=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok)"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
         todo=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--line)" stroke-width="2"/></svg>`,
         MS={eq:["Peti sejuk & beku","冰箱与冷冻柜"],display:["Kiraan paparan HQ","HQ 展示柜盘点"],count:["Kiraan paparan HQ","HQ 展示柜盘点"],prep:["Helaian prep (siap)","备料单（已做）"],deliveries:["Hantaran kedai","门店送货"],lists:["Senarai mise en place","备料清单"]},
-        row=(k,p)=>`<a class="row" href="${p.id==="prep"&&k==="opening"?"#prep":"kitchen.html#"+k}">${p.done?chk:todo}<div class="n">${T(p.name,(MS[p.id]||[""])[0],(MS[p.id]||["",""])[1])}</div>${p.done?`<span class="sub">${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="go" style="width:30px;height:30px;font-size:18px">›</span>`}</a>`,
+        row=(k,p)=>`<a class="row" href="${p.id==="prep"&&k==="opening"?"#prep":"#job/"+k+"/"+p.id}">${p.done?chk:todo}<div class="n">${T(p.name,(MS[p.id]||[""])[0],(MS[p.id]||["",""])[1])}</div>${p.done?`<span class="sub">${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="go" style="width:30px;height:30px;font-size:18px">›</span>`}</a>`,
         n=x=>x.filter(p=>p.done).length;
       return `<div class="card">${sec("kitchen","Team jobs today","Tugas pasukan","今日团队任务")}
         <h3>Opening · by ${J.openBy} <span class="pill ${n(J.opening)===J.opening.length?"ok":""}" style="margin-left:6px">${n(J.opening)}/${J.opening.length}</span></h3>${J.opening.map(p=>row("opening",p)).join("")}
@@ -467,12 +473,147 @@ function signin(msg){
 }
 
 
+/* ---------- kitchen opening / closing report parts inside the new app (same hqInfo + hqSubmitPart calls as kitchen.html, so the server rules stay the same) ---------- */
+const COLS=[["BLACK","#1e1e1e"],["ORANGE","#f08a24"],["YELLOW","#f2c53d"],["GREEN","#3c9a52"],["BLUE","#2f6fd0"],["RED","#d63333"],["PURPLE","#8b4fc6"]];
+const WD3=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dwk=iso=>new Date(iso+"T00:00:00Z").getUTCDay();
+const addDay=(iso,n)=>{const d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const colHex=n=>(COLS.find(c=>c[0]===n)||[0,"#999"])[1];
+const colDay=n=>WD3[COLS.findIndex(c=>c[0]===n)]||"";
+const ageOfC=(c,iso)=>{const i=COLS.findIndex(x=>x[0]===c); return i<0?0:(dwk(iso)-i+7)%7;};
+let JINFO=null, JAT=0; const JPH={};
+const JPART={opening:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],display:["HQ display count","Kiraan paparan HQ","HQ 展示柜盘点"],deliveries:["Outlet deliveries","Hantaran kedai","门店送货"]},
+  closing:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],count:["HQ display count","Kiraan paparan HQ","HQ 展示柜盘点"],lists:["Mise en place lists","Senarai mise en place","备料清单"]}};
+async function jInfo(force){ if(!force&&JINFO&&Date.now()-JAT<45000) return JINFO; JINFO=await save("hqInfo",undefined); JAT=Date.now(); return JINFO; }
+const jKey=(kind,part)=>"ca3.job."+(JINFO?JINFO.today:"")+"."+kind+"."+part;
+const jLoad=(kind,part)=>{try{return JSON.parse(localStorage.getItem(jKey(kind,part))||"null")}catch(e){return null}};
+const jSave=(kind,part,s)=>{try{localStorage.setItem(jKey(kind,part),JSON.stringify(s))}catch(e){}};
+const jProd=id=>((JINFO&&JINFO.products)||[]).find(p=>p.id===id)||{id,name:pname(id),category:"",shelfDays:3};
+async function shrinkImg(file,max=1400){ const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg",0.82); }
+/* a photo box: tap to take (phone offers camera or gallery) */
+const phBox=(k,title,hint)=>`<div class="phx ${JPH[k]?"on":""}"><div class="n"><b>${JPH[k]?"✓ ":""}${esc(title)}</b>${hint?`<div class="sub">${esc(hint)}</div>`:""}</div>
+  ${JPH[k]?`<img src="${JPH[k]}" alt="">`:""}<label class="btn ${JPH[k]?"ghost":""} phb">${JPH[k]?"Retake":"Take photo"}<input type="file" accept="image/*" data-ph="${esc(k)}" hidden></label></div>`;
+function jHead(kind,part,info){ const L=JPART[kind][part], had=info.day&&info.day[kind]&&info.day[kind].parts&&info.day[kind].parts[part];
+  return `<p style="margin:0 0 10px"><a href="#today" class="sub">‹ Back to Today</a></p><div class="card">${sec("kitchen",L[0],L[1],L[2])}
+    <div class="sub">${kind==="opening"?"Opening":"Closing"} · ${fmtD(info.today)}</div>
+    ${had?`<div class="al" style="margin-top:10px">${esc(had.by||"Someone")} already sent this at ${tm(had.at)}. Sending again replaces it.</div>`:""}</div>`; }
+async function job(kind,part){
+  if(!JPART[kind]||!JPART[kind][part]) return today();
+  $("#ttl").textContent=JPART[kind][part][0];
+  $("#main").innerHTML=`<div class="card"><div class="skel"></div><p class="sub">${T("Opening the form…","Membuka borang…","正在打开…")}</p></div>`;
+  let info; try{ info=await jInfo(); }catch(e){ if(e.message!=="signin") $("#main").innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button onclick="job('${kind}','${part}')">Try again</button></div>`; return; }
+  const had=info.day&&info.day[kind]&&info.day[kind].parts&&info.day[kind].parts[part];
+  let s=jLoad(kind,part); if(!s){ s={note:"",nonce:nonce(),seen:(had&&had.id)||""}; jInit(kind,part,s,info); jSave(kind,part,s); }
+  const draw=()=>{ $("#main").innerHTML=jHead(kind,part,info)+jBody(kind,part,s,info)+`
+    <div class="card"><label>${T("Note (optional)","Nota","备注")}<input id="jnote" type="text" value="${esc(s.note||"")}"></label>
+    <div id="jmiss"></div><button id="jsend" style="width:100%">${T("Send","Hantar","提交")}</button></div>`; wire(); miss(); };
+  const miss=()=>{ const m=jMissing(kind,part,s,info), b=$("#jsend"); b.disabled=!!m.length;
+    $("#jmiss").innerHTML=m.length?`<div class="al">Still needed: ${m.slice(0,4).map(esc).join(", ")}${m.length>4?` and ${m.length-4} more`:""}</div>`:""; };
+  const keep=()=>{ jSave(kind,part,s); miss(); };
+  const wire=()=>{
+    $("#jnote").oninput=e=>{s.note=e.target.value;keep();};
+    document.querySelectorAll("[data-ph]").forEach(i=>i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f)return; i.parentNode.firstChild.textContent="Processing…";
+      try{ JPH[i.dataset.ph]=await shrinkImg(f); }catch(e){ toast("That photo could not be read. Try again.",true); } draw(); });
+    document.querySelectorAll("[data-f]").forEach(i=>{ const ev=i.type==="checkbox"?"onchange":"oninput"; i[ev]=()=>{ const [a,b,c]=i.dataset.f.split("|"); const o=c!=null?((s[a]=s[a]||{})[b]=s[a][b]||{}):(s[a]=s[a]||{}); o[c!=null?c:b]=i.type==="checkbox"?i.checked:i.value;
+      if(i.dataset.redraw) draw(); else { const p=i.closest("[data-pill]"); if(p&&part==="eq") p.querySelector(".tp").innerHTML=eqP(info.conf.equipment.find(e=>e.id===b),s.equip[b],info); keep(); } }; });
+    document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("|"), r=k.startsWith("ev")?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
+    document.querySelectorAll("[data-addc]").forEach(btn=>btn.onclick=()=>{ const pid=$("#addp").value, c=$("#addc").value; if(!pid)return; const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=part==="display"?{w:"",q:""}:{w:"",b:""}; s.order.push(k);} draw(); keep(); });
+    document.querySelectorAll("[data-evadd]").forEach(btn=>btn.onclick=()=>{ s.ev.push(part==="display"?{name:"",colour:"",q:""}:{name:"",colour:"",w:"",b:""}); draw(); keep(); });
+    document.querySelectorAll("[data-evrm]").forEach(btn=>btn.onclick=()=>{ s.ev.splice(+btn.dataset.evrm,1); draw(); keep(); });
+    document.querySelectorAll("[data-evn]").forEach(i=>i.oninput=()=>{ s.ev[+i.dataset.evn].name=i.value; keep(); });
+    document.querySelectorAll("[data-evc]").forEach(i=>i.onchange=()=>{ s.ev[+i.dataset.evc].colour=i.value; keep(); });
+    $("#jsend").onclick=()=>send(false);
+  };
+  const send=async(replace)=>{ const b=$("#jsend"); if(jMissing(kind,part,s,info).length) return;
+    const d=Object.assign({date:info.today,nonce:s.nonce,note:s.note||"",seen:s.seen||""},jPayload(kind,part,s,info)); if(replace) d.replace=true;
+    b.disabled=true; b.textContent="Sending… keep this page open";
+    try{ await save("hqSubmitPart",kind,part,d); localStorage.removeItem(jKey(kind,part)); Object.keys(JPH).forEach(k=>delete JPH[k]); JINFO=null;
+      toast(JPART[kind][part][0]+" sent. Thank you!"); location.hash="#today"; }
+    catch(e){ b.disabled=false; b.textContent="Send"; const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
+      if(m){ const c=await ask(`${m[1]||"Someone"} already sent this at ${tm(m[2])} while you were doing it. What should happen?`,"Send mine instead (replace theirs)","Keep theirs, don't send mine");
+        if(c===1) return send(true); localStorage.removeItem(jKey(kind,part)); JINFO=null; location.hash="#today"; return; }
+      if(e.message!=="signin") toast(e.message,true); } };
+  draw();
+}
+function jInit(kind,part,s,info){
+  if(part==="eq"){ s.equip={}; info.conf.equipment.forEach(e=>{ s.equip[e.id]={t:"",door:false}; }); }
+  if(part==="deliveries") s.later={};
+  if(part==="display"||part==="count"){ s.rows={}; s.order=[]; s.ev=[];
+    const add=(pid,c,v)=>{ const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=v; s.order.push(k);} };
+    if(part==="display"){ const r=info.day.opening&&info.day.opening.display;
+      if(r){ (r.counts||[]).forEach(l=>add(l.productId,l.colour,{w:l.w?String(l.w):"",q:String(l.qty)})); s.ev=(r.events||[]).map(e=>({name:e.name,colour:e.colour||"",q:String(e.qty)})); }
+      else (info.stock||[]).forEach(l=>add(l.productId,l.colour,{w:"",q:String(l.qty)})); }
+    else { const r=info.day.closing&&info.day.closing.count, ex=info.expClose||{lines:[],events:[]};
+      (ex.lines||[]).forEach(l=>add(l.productId,l.colour,{w:"",b:""}));
+      if(r){ (r.lines||[]).forEach(l=>{ add(l.productId,l.colour,{w:"",b:""}); s.rows[l.productId+"|"+l.colour]={w:l.w?String(l.w):"",b:l.b?String(l.b):""}; }); s.ev=(r.events||[]).map(e=>({name:e.name,colour:e.colour||"",w:e.w?String(e.w):"",b:e.b?String(e.b):""})); }
+      else s.ev=(ex.events||[]).map(e=>({name:e.name,colour:e.colour||"",w:"",b:""})); }
+    const cn=COLS.map(c=>c[0]); s.order.sort((a,b)=>String(jProd(a.split("|")[0]).name).localeCompare(String(jProd(b.split("|")[0]).name))||cn.indexOf(a.split("|")[1])-cn.indexOf(b.split("|")[1])); }
+}
+const tNum=(e,x)=>{ const t=String((x||{}).t||"").replace(",","."); if(t===""||!isFinite(+t)) return null; return (e.type==="freezer"?-1:1)*Math.abs(+t); };
+const catchOf=(e,info)=>((info.pts||{}).catchMargin?+e.max+(e.type==="freezer"?6:3):+e.max);
+const eqP=(e,x,info)=>{ const v=tNum(e,x); return v==null?"":v>catchOf(e,info)?`<span class="pill bad">${v}°C too warm · tell the supervisor</span>`:v>+e.max?`<span class="pill warn">${v}°C warm · check the door</span>`:`<span class="pill ok">${v}°C ✓</span>`; };
+const pk=(kind,k)=>(kind==="opening"?"op_":"cl_")+k;
+const ph=k=>JPH[k];
+function jBody(kind,part,s,info){
+  if(part==="eq") return info.conf.equipment.map(e=>{ const x=s.equip[e.id]||{}; return `<div class="card" data-pill>
+    <div class="row" style="border:0;padding-top:0"><div class="n"><b style="font:700 21px/1.1 var(--display)">${esc(e.name)}</b><div class="sub">${e.type==="freezer"?"Freezer":"Fridge"} · max ${esc(e.max)}°C${e.type==="freezer"?" · type the number, minus is added":""}</div></div></div>
+    <label>${T("Temperature °C","Suhu °C","温度 °C")}<input data-f="equip|${esc(e.id)}|t" type="text" inputmode="decimal" placeholder="${e.type==="freezer"?"e.g. 18":"e.g. 4"}" value="${esc(x.t||"")}"></label>
+    <div class="tp" style="margin:-4px 0 10px">${eqP(e,x,info)}</div>
+    <label class="chk"><input type="checkbox" data-f="equip|${esc(e.id)}|door" ${x.door?"checked":""}><span>${T("Door closed properly","Pintu tertutup rapat","门已关好")}</span></label>
+    ${phBox(pk(kind,"eq_"+e.id),"Photo of the thermometer","")}</div>`; }).join("")||`<div class="card"><p class="sub">No fridges or freezers set up.</p></div>`;
+  if(part==="lists"){ const t=info.today, slots=[["cl_lt","Today · "+fmtD(t)+" · done","Tick or cross each item on the paper first.",3]].concat([1,2,3].map(i=>["cl_ld"+i+"_",fmtD(addDay(t,i))+(i===1?" · tomorrow":""),"Becomes the production plan for that day.",2]));
+    return slots.map(([k,title,hint,max])=>{ const n=[1,2,3].filter(j=>j<=max&&(j===1||ph(k+(j-1)))); return `<div class="card"><h2 style="font-size:21px">${esc(title)}</h2><div class="sub" style="margin-bottom:8px">${esc(hint)}</div>${n.map(j=>phBox(k+j,j===1?"The list":"More of the list","")).join("")}</div>`; }).join(""); }
+  if(part==="deliveries"){ const outs=(info.dos||[]).filter(d=>!d.internal);
+    return outs.length?outs.map(d=>`<div class="card"><div class="row" style="border:0;padding-top:0"><div class="n"><b style="font:700 21px/1.1 var(--display)">${esc(d.outlet)}</b><div class="sub">${esc(d.no||"")}</div></div>${d.checked?`<span class="pill ok">Colours ✓</span>`:`<a class="pill warn" href="#delivery" style="text-decoration:none">Check colours</a>`}</div>
+      <div class="sub" style="margin-bottom:10px">${(d.lines||[]).map(l=>`${l.qty} × ${esc(jProd(l.productId).name)} ${esc(l.colour||"")}`).join(", ")}</div>
+      ${s.later[d.id]?"":phBox("op_do_"+d.id,"Packed boxes with the DO attached","")}
+      <label class="chk"><input type="checkbox" data-f="later|${esc(d.id)}" data-redraw="1" ${s.later[d.id]?"checked":""}><span>${T("Goes out later today (no photo yet)","Keluar lewat hari ini","今天稍后送出")}</span></label></div>`).join("")
+      :`<div class="card"><p class="sub">No outlet deliveries today.</p></div>`; }
+  /* display (opening) / count (closing) */
+  const open=part==="display", F=open?[["w","Wastage","Buang"],["q","Available","Ada"]]:[["w","Waste","Buang"],["b","Left","Baki"]];
+  const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}|${f}|-1" aria-label="minus">−</button><b>${esc(v||"0")}</b><button type="button" class="ghost" data-step="${esc(k)}|${f}|1" aria-label="plus">+</button></div>`;
+  const wn=Object.values(s.rows).reduce((a,x)=>a+(+x.w||0),0)+s.ev.reduce((a,x)=>a+(+x.w||0),0);
+  const ex={}; ((info.expClose&&info.expClose.lines)||[]).forEach(l=>{ex[l.productId+"|"+l.colour]=l.qty;});
+  return `<div class="card"><div class="sub">${open?"<b>Wastage</b> = thrown away this morning. <b>Available</b> = all the stock you have now, display included.":"<b>Waste</b> = thrown away or damaged. <b>Left</b> = still on the display."} Empty = 0.</div>
+    ${s.order.map(k=>{ const [pid,c]=k.split("|"), r=s.rows[k], pr=jProd(pid), a=ageOfC(c,info.today), l=+pr.shelfDays||3;
+      return `<div class="cnt"><div class="n"><b>${esc(pr.name)}</b><div class="sub"><i class="dt" style="background:${colHex(c)}"></i>${esc(c)} · made ${colDay(c)}${!open&&ex[k]!=null?` · ${ex[k]} this morning`:""}${a>=l?` <span class="pill bad">past shelf life</span>`:a===l-1?` <span class="pill warn">last day</span>`:""}</div></div>
+        <div class="two">${F.map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step(k,f,r[f])}</div>`).join("")}</div></div>`; }).join("")||`<p class="sub">No cakes on record. Add what you have below.</p>`}
+    <h3>Add a cake not listed</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><select id="addp"><option value="">Choose cake…</option>${((info.products)||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+      <select id="addc">${COLS.map(c=>`<option value="${c[0]}" ${c[0]===COLS[dwk(info.today)][0]?"selected":""}>${c[0]}</option>`).join("")}</select></div>
+    <button type="button" class="ghost" data-addc="1" style="width:100%">+ Add</button>
+    <h3>Event and other items</h3>${s.ev.map((x,i)=>`<div class="cnt"><div style="display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center"><input data-evn="${i}" value="${esc(x.name)}" placeholder="e.g. Wedding tart" style="margin:0"><select data-evc="${i}" style="margin:0"><option value="">No dot</option>${COLS.map(c=>`<option ${x.colour===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select><button type="button" class="ghost" data-evrm="${i}" aria-label="Remove" style="min-height:44px;padding:0">✕</button></div>
+      <div class="two">${(open?[["q","Qty","Kuantiti"]]:F).map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step("ev"+i,f,x[f])}</div>`).join("")}</div></div>`).join("")}
+    <button type="button" class="ghost" data-evadd="1" style="width:100%">+ Add an item</button></div>
+    <div class="card">${phBox(open?"op_display":"cl_display","HQ display chiller now","All the cakes on the display.")}${wn>0?phBox(open?"op_waste":"cl_waste","Cakes thrown away (you entered "+wn+")",""):""}</div>`;
+}
+function jMissing(kind,part,s,info){ const m=[];
+  if(part==="eq") info.conf.equipment.forEach(e=>{ const x=s.equip[e.id]||{}; if(tNum(e,x)==null) m.push(e.name+" temperature"); if(!x.door) m.push(e.name+" door"); if(!ph(pk(kind,"eq_"+e.id))) m.push(e.name+" photo"); });
+  if(part==="lists"){ if(!ph("cl_lt1")) m.push("today's list photo"); [1,2,3].forEach(i=>{ if(!ph("cl_ld"+i+"_1")) m.push(fmtD(addDay(info.today,i))+" list photo"); }); }
+  if(part==="deliveries") (info.dos||[]).filter(d=>!d.internal).forEach(d=>{ if(!s.later[d.id]&&!ph("op_do_"+d.id)) m.push(d.outlet+" delivery photo"); });
+  if(part==="display"){ const any=Object.values(s.rows).some(x=>+x.q>0||+x.w>0)||s.ev.some(x=>x.name.trim()&&+x.q>0); if(any&&!ph("op_display")) m.push("HQ display photo"); }
+  if(part==="count"){ if(!ph("cl_display")) m.push("HQ display photo"); const w=Object.values(s.rows).some(x=>+x.w>0)||s.ev.some(x=>+x.w>0); if(w&&!ph("cl_waste")) m.push("waste photo"); }
+  return m; }
+function jPayload(kind,part,s,info){ const d={};
+  if(part==="eq") d.equip=info.conf.equipment.map(e=>({id:e.id,t:String(tNum(e,s.equip[e.id])),door:!!s.equip[e.id].door,photo:ph(pk(kind,"eq_"+e.id))}));
+  if(part==="lists"){ d.today=[1,2,3].map(j=>ph("cl_lt"+j)).filter(Boolean); d.days=[1,2,3].map(i=>[1,2].map(j=>ph("cl_ld"+i+"_"+j)).filter(Boolean)); }
+  if(part==="deliveries"){ d.deliveries={}; (info.dos||[]).filter(x=>!x.internal).forEach(x=>{ d.deliveries[x.id]=s.later[x.id]?"later":ph("op_do_"+x.id); }); }
+  if(part==="display"){ d.counts=s.order.map(k=>{const [pid,c]=k.split("|"); return {productId:pid,colour:c,qty:+s.rows[k].q||0,w:+s.rows[k].w||0};}).filter(x=>x.qty>0||x.w>0);
+    d.events=s.ev.filter(x=>x.name.trim()&&+x.q>0).map(x=>({name:x.name,colour:x.colour,qty:+x.q})); d.photo=ph("op_display"); if(ph("op_waste")) d.photoWaste=ph("op_waste"); }
+  if(part==="count"){ d.wn2=true; d.lines=s.order.map(k=>{const [pid,c]=k.split("|"), r=s.rows[k]; return {productId:pid,colour:c,w:+r.w||0,b:+r.b||0};});
+    d.events=s.ev.filter(x=>x.name.trim()).map(x=>({name:x.name,colour:x.colour,w:+x.w||0,b:+x.b||0})); d.photos={display:ph("cl_display"),waste:ph("cl_waste")}; }
+  return d; }
+
+
 async function route(){
   if(!session())return signin();
   const [p,...rest]=(location.hash.slice(1)||"today").split("/");
-  navDraw(["recipes","calendar","bills"].includes(p)?"more":p);
+  navDraw(["recipes","calendar","bills"].includes(p)?"more":p==="job"?"today":p);
   if(!CAT){CAT=cached("catalog",{}); api("catalog",{}).then(c=>{CAT=c;}).catch(()=>{});}
-  const go={today,prep,delivery,outlets,more,recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
+  const go={today,prep,delivery,outlets,more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
   $("#who").textContent=whoLine(); window.scrollTo(0,0); go();
 }
 addEventListener("hashchange",route);
