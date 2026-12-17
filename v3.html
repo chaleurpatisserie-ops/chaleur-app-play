@@ -417,35 +417,86 @@ function recipes(kind,id,arg){
   });
 }
 
+/* Team calendar (17 Dec audit): everything inside the new app. One week at a time, day by day: holidays, events, who is on leave or off, shifts.
+   Same Apps Script calls as the previous app (calInfo, calDaySet, calEventAdd, calEventDel, calLeaveAdd). When Alfred's Work Schedule sheet is
+   connected, shifts come from that sheet and are never changed from here (same rule as before). */
+let CALW=0, CALD=null;
+const CSL={M:"Morning",P:"Production",F:"Full day",O:"Off"};
+const SAWAY=["AL","PH","OIL","UL","MC","ABS","TBC"];
 function calendar(){
   $("#ttl").textContent="Team calendar";
-  load("calendar",{},d=>{
-    const SL={M:"Morning",P:"Production",F:"Full day",O:"Off"}, DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    const rota=(d.staff.find(x=>x.kind==="rota"&&x.data&&x.data.people)||{}).data;
-    const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
-    const leave=d.staff.filter(x=>/^(leave|mc)$/i.test(x.kind||"")||(x.data&&x.data.from&&x.data.status)).map(x=>({kind:x.kind,...(x.data||{})}))
-      .filter(l=>l.to>=today&&l.status!=="cancelled"&&l.status!=="rejected").sort((a,b)=>String(a.from).localeCompare(b.from));
-    const stP=st=>st==="approved"?`<span class="pill ok">Approved</span>`:st==="pending"||st==="team"||st==="ready"?`<span class="pill warn">Waiting</span>`:`<span class="pill">${esc(st||"")}</span>`;
-    $("#main").innerHTML=`
-    <div class="card" id="lvAct"><div class="skel"></div><div class="sub">${T("Checking leave that needs your answer…","Menyemak cuti…","正在检查请假…")}</div></div>
-    <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}
-      <div class="sub">1 to 3 days in a row. Your team and Alfred see it at once.</div>
-      <p><button id="lv">${T("Apply for leave","Mohon cuti","申请请假")}</button></p></div>
-    <div class="card"><h2>${T("Leave coming up","Cuti akan datang","即将请假")}</h2>
-      ${leave.length?leave.map(l=>`<div class="row"><div class="n"><b>${esc(l.name||l.who||l.key||"")}</b><div class="sub">${fmtD(l.from)}${l.to&&l.to!==l.from?" – "+fmtD(l.to):""}${l.kind==="mc"?" · MC":""}${l.reason?" · "+esc(l.reason):""}</div></div>${stP(l.status)}</div>`).join(""):`<div class="sub">No leave booked.</div>`}</div>
-    <div class="card"><h2>${T("Normal week","Minggu biasa","常规班次")}</h2>
-      ${rota?`<table><tr><th>Name</th>${DAYS.map(x=>`<th>${x}</th>`).join("")}</tr>${Object.keys(rota.people).map(n=>`<tr><td>${esc(n)}</td>${rota.people[n].map(c=>`<td title="${esc(SL[c]||c)}">${c==="O"?`<span class="muted">Off</span>`:esc(c||"")}</td>`).join("")}</tr>`).join("")}</table>
-      <div class="sub">M = morning · P = production · F = full day</div>`:`<div class="sub">No week set yet.</div>`}</div>
-    <div class="card"><h2>${T("Holidays this month","Cuti umum","公共假期")}</h2>
-      ${d.holidays.length?d.holidays.map(h=>`<div class="row"><div class="n">${esc(h.name)}<div class="sub">${esc(h.region)} · ${esc(h.type)}</div></div><span class="pill">${fmtD(h.date)}</span></div>`).join(""):`<div class="sub">None.</div>`}</div>
-    <p><a class="btn ghost" href="${OLD}#cal">Plan the week or change a day (previous app)</a></p>`;
-    $("#lv").onclick=leaveForm; leaveActions();
-  });
+  $("#main").innerHTML=`<div class="card" id="lvAct"><div class="skel"></div></div><div id="calW"><div class="card"><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}<div class="sub">1 to 3 days in a row, at least 2 weeks ahead. Two teammates agree, then Alfred approves.</div>
+      <p><button id="lv" style="width:100%">${T("Apply for leave","Mohon cuti","申请请假")}</button></p></div>`;
+  $("#lv").onclick=leaveForm; calLoad();
+}
+async function calLoad(){ try{ CALD=await save("calInfo"); }catch(e){ if(e.message!=="signin"&&$("#calW")) $("#calW").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; } leaveDraw(CALD); calDraw(); }
+function calDraw(){ const C=CALD, el=$("#calW"); if(!C||!el) return;
+  const SM=!!(C.sched&&C.sched.ok), SP=SM?(C.sched.people||[]):[], cells=(C.sched||{}).cells||{};
+  const name=k=>((C.people||[]).find(p=>p.key===k)||{}).name||first(String(k||""));
+  const dow=d=>(new Date(d+"T00:00:00Z").getUTCDay()+6)%7;
+  const shift=(k,d)=>((C.days||{})[d]||{})[k]||((C.week||{})[k]||[])[dow(d)]||"";
+  const onLv=d=>(C.leave||[]).filter(l=>/^(team|ready|approved)$/.test(l.status||"")&&l.from<=d&&l.to>=d);
+  const evOn=d=>(C.events||[]).filter(e=>e.from<=d&&(e.to||e.from)>=d);
+  const rota=SM?SP.map(p=>p.key||p.name):Object.keys(C.week||{}).filter(k=>(C.week[k]||[]).some(Boolean));
+  const t=C.today, mon=addDay(t,-dow(t)+7*CALW), days=[0,1,2,3,4,5,6].map(i=>addDay(mon,i));
+  const dayHtml=d=>{ const ph=(C.hols||{})[d], lv=onLv(d), ev=evOn(d), lines=[];
+    if(SM) SP.forEach(p=>{ const v=String((cells[d]||{})[p.sid]||"").trim(); if(!v) return; const nm=p.key?name(p.key):p.name, up=v.toUpperCase();
+        lines.push([nm, SAWAY.some(a=>up.split(/[^A-Z]+/).includes(a))?"away":(up==="OFF"||up==="-")?"off":"on", v, p.key===C.me]); });
+    else rota.forEach(k=>{ const v=shift(k,d); if(!v) return; lines.push([name(k), v==="O"?"off":"on", CSL[v]||v, k===C.me]); });
+    const away=lv.map(l=>`<span class="pill ${l.status==="approved"?"bad":"warn"}">${esc(first(l.name||name(l.key)))} ${l.kind==="mc"?"MC":"leave"}${l.status==="approved"?"":" (waiting)"}</span>`)
+      .concat(lines.filter(x=>x[1]==="away").map(x=>`<span class="pill bad">${esc(first(x[0]))} ${esc(x[2].split(" ")[0])}</span>`));
+    const on=lines.filter(x=>x[1]==="on"), off=lines.filter(x=>x[1]==="off");
+    return `<a class="row" href="javascript:void 0" data-cday="${d}" style="align-items:flex-start${d===t?";background:var(--soft);margin:0 -10px;padding:11px 10px;border-radius:12px":""}">
+      <div style="width:48px;flex:none;text-align:center"><div class="sub">${WD3[new Date(d+"T00:00:00Z").getUTCDay()]}</div><b style="font:700 24px/1 var(--display)">${+d.slice(8)}</b></div>
+      <div class="n">${ph?`<span class="pill warn">Holiday · ${esc(ph)}</span> `:""}${ev.map(e=>`<span class="pill">${esc(e.title)}</span>`).join(" ")}${away.length?`<div style="margin:3px 0;display:flex;gap:4px;flex-wrap:wrap">${away.join("")}</div>`:""}
+        ${on.length?`<div class="sub">${on.map(x=>`${x[3]?"<b style=\"color:var(--accent)\">":""}${esc(first(x[0]))} ${esc(String(x[2]).replace(/^(Morning|Production|Full day)$/,m=>m[0]))}${x[3]?"</b>":""}`).join(" · ")}</div>`:`<div class="sub">${SM&&!Object.keys(cells[d]||{}).length?"Not in the schedule yet":"No shifts set"}</div>`}
+        ${off.length?`<div class="sub muted">Off: ${off.map(x=>esc(first(x[0]))).join(", ")}</div>`:""}</div></a>`; };
+  el.innerHTML=`<div class="card">${sec("cal","Week of "+fmtD(mon),"Minggu","本周")}
+    <div class="two" style="margin:0 0 6px"><button class="ghost" data-cw="-1">${T("‹ Last week","Minggu lalu","上周")}</button><button class="ghost" data-cw="1">${T("Next week ›","Minggu depan","下周")}</button></div>
+    ${CALW?`<p style="margin:0 0 6px"><button class="ghost" data-cw="0" style="width:100%;min-height:40px">${T("Back to this week","Minggu ini","回到本周")}</button></p>`:""}
+    ${days.map(dayHtml).join("")}
+    <div class="sub" style="margin-top:8px">M = morning · P = production · F = full day.${SM?" Shifts come from Alfred's Work Schedule sheet.":""}${C.canPlan?" Tap a day to add an event, leave or MC"+(SM?".":", or change a shift."):""}</div></div>`;
+  el.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{ CALW=b.dataset.cw==="0"?0:CALW+(+b.dataset.cw); calDraw(); });
+  el.querySelectorAll("[data-cday]").forEach(a=>a.onclick=()=>{ if(C.canPlan) calDay(a.dataset.cday,{SM,rota,name,shift,evOn}); });
+}
+function sheet(html){ const w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+  w.innerHTML=`<div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow:auto">${html}<p><button class="ghost" data-x style="width:100%">${T("Close","Tutup","关闭")}</button></p></div>`;
+  w.onclick=e=>{ if(e.target===w) w.remove(); }; document.body.appendChild(w); w.querySelector("[data-x]").onclick=()=>w.remove(); return w; }
+function calDay(d,H){ const C=CALD;
+  const w=sheet(`<h2>${fmtD(d)}</h2>
+    ${H.evOn(d).map(e=>`<div class="row"><div class="n"><b>${esc(e.title)}</b>${e.note?`<div class="sub">${esc(e.note)}</div>`:""}</div><button class="ghost" data-evdel="${esc(e.id)}" style="min-height:40px">Remove</button></div>`).join("")}
+    ${!H.SM&&H.rota.length?`<h3>Shifts this day</h3>${H.rota.map(k=>{ const o=((C.days||{})[d]||{})[k]||"", nw=((C.week||{})[k]||[])[(new Date(d+"T00:00:00Z").getUTCDay()+6)%7]||"";
+      return `<label class="row" style="gap:8px"><span class="n">${esc(H.name(k))}</span><select data-dayset="${esc(k)}" style="width:170px;margin:0"><option value="" ${!o?"selected":""}>Normal (${esc(CSL[nw]||"none")})</option>${["M","P","F","O"].map(x=>`<option value="${x}" ${o===x?"selected":""}>${CSL[x]}</option>`).join("")}</select></label>`; }).join("")}`:""}
+    <h3>Add to this day</h3>
+    <div class="two"><button data-add="ev">Event or activity</button><button class="ghost" data-add="lv">Leave or MC</button></div>`);
+  const close=()=>{ w.remove(); calDraw(); };
+  w.querySelectorAll("[data-dayset]").forEach(x=>x.onchange=async()=>{ x.disabled=true; try{ CALD=await save("calDaySet",d,x.dataset.dayset,x.value); toast(x.value?`${H.name(x.dataset.dayset)}: ${CSL[x.value]} on ${fmtD(d)}`:"Back to the normal week"); calDraw(); }catch(e){ x.disabled=false; if(e.message!=="signin") toast(e.message,true); } });
+  w.querySelectorAll("[data-evdel]").forEach(b=>b.onclick=async()=>{ const c=await ask("Remove this event from the calendar?","Yes, remove it","No, keep it"); if(c!==1) return; b.disabled=true;
+    try{ CALD=await save("calEventDel",b.dataset.evdel); toast("Removed."); close(); }catch(e){ b.disabled=false; if(e.message!=="signin") toast(e.message,true); } });
+  w.querySelector('[data-add="ev"]').onclick=()=>{ w.remove(); const f=sheet(`<h2>${T("Event or activity","Acara","活动")}</h2><div class="sub">Everyone sees it on the calendar.</div>
+      <label>What<input id="et" maxlength="80" placeholder="e.g. Christmas market"></label><label>From<input id="ef" type="date" value="${d}"></label><label>To<input id="eo" type="date" value="${d}"></label><label>Note (optional)<input id="en" maxlength="200"></label>
+      <p><button id="es" style="width:100%">${T("Save","Simpan","保存")}</button></p>`);
+    f.querySelector("#es").onclick=async e=>{ const t=f.querySelector("#et").value.trim(); if(t.length<2){toast("Write what the event is.",true);return;} e.target.disabled=true;
+      try{ CALD=await save("calEventAdd",{title:t,from:f.querySelector("#ef").value,to:f.querySelector("#eo").value||f.querySelector("#ef").value,note:f.querySelector("#en").value.trim()}); f.remove(); toast("On the calendar."); calDraw(); }
+      catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); } }; };
+  w.querySelector('[data-add="lv"]').onclick=()=>{ w.remove(); let kind="leave";
+    const ppl=(C.people||[]).filter(p=>p.key);
+    const f=sheet(`<h2>${T("Add leave or MC","Tambah cuti / MC","添加请假或病假")}</h2><div class="sub">For Alfred and Joscelyn: added straight to the calendar, no team vote.</div>
+      <label>Who<select id="aw"><option value="">Choose…</option>${ppl.map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</select></label>
+      <div class="seg"><button type="button" class="on" data-k="leave">Leave</button><button type="button" data-k="mc">MC</button></div>
+      <label>From<input id="af" type="date" value="${d}"></label><label>To<input id="ao" type="date" value="${d}"></label><label>Reason (optional)<input id="ar" maxlength="200"></label>
+      <p><button id="as" style="width:100%">${T("Add","Tambah","添加")}</button></p>`);
+    f.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; f.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b)); });
+    f.querySelector("#as").onclick=async e=>{ const who=f.querySelector("#aw").value; if(!who){toast("Pick the person.",true);return;} e.target.disabled=true;
+      try{ const r=await save("calLeaveAdd",{who,from:f.querySelector("#af").value,to:f.querySelector("#ao").value||f.querySelector("#af").value,kind,reason:f.querySelector("#ar").value.trim()}); f.remove(); toast(r&&r.warn?"Added. "+r.warn:"Added to the calendar."); calLoad(); }
+      catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); } }; };
 }
 /* leave answers inside the new app: the team agrees, Alfred / Joscelyn approve, you can cancel your own. Same Apps Script rules (calInfo, calLeaveVote, calLeaveDecide, calLeaveCancel). */
 const rangeTxt=(f,t)=>fmtD(f)+(t&&t!==f?" – "+fmtD(t):"");
-async function leaveActions(){ const el=$("#lvAct"); if(!el) return; let C;
-  try{ C=await save("calInfo"); }catch(e){ if(e.message!=="signin"&&$("#lvAct")) $("#lvAct").innerHTML=`<div class="sub">Leave answers could not load: ${esc(e.message)}</div>`; return; }
+async function leaveActions(){ return calLoad(); }
+function leaveDraw(C){
   const box=$("#lvAct"); if(!box) return; const me=C.me, t=C.today, live=l=>!l.expired&&l.key!==me&&(l.status==="ready"||l.status==="team");
   const votes=l=>(l.votes||[]).length?`<div class="sub">${(l.votes||[]).map(v=>`${esc(v.name||v.key)} ${v.ok?"agreed":"said not OK"}`).join(" · ")}</div>`:"";
   let h="";
@@ -484,7 +535,7 @@ function leaveForm(){
   w.querySelector("#ls").onclick=async e=>{
     if(!f.value){toast("Pick the first day.",true);return;} if(r.value.trim().length<3){toast("Tap a reason or write why.",true);return;}
     e.target.disabled=true;
-    try{ await save("calLeaveApply",{from:f.value,to:t.value||f.value,reason:r.value.trim(),token:tok}); w.remove(); toast("Sent. Your team and Alfred will see it."); fresh("calendar",{},()=>calendar()); }
+    try{ await save("calLeaveApply",{from:f.value,to:t.value||f.value,reason:r.value.trim(),token:tok}); w.remove(); toast("Sent. Your team and Alfred will see it."); calLoad(); }
     catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); }
   };
 }
@@ -515,10 +566,15 @@ function bills(){
       ${(b.auto&&b.auto.soft||[]).map(x=>`<div class="al">${esc(x)}</div>`).join("")}
       ${b.status==="issued"&&!b.inBukku?`<button data-bill="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Send to Bukku (draft)","Hantar ke Bukku","发送到 Bukku")}</button>`:""}
       ${b.doLeft.length?`<div class="sub" style="margin-top:8px">Delivered DOs not in Bukku:</div>${b.doLeft.map(x=>`<div class="row"><div class="n">${esc(x.no)} · ${fmtD(x.date)}</div><button class="ghost" data-do="${esc(b.pid)}_${esc(b.week)}|${esc(x.id)}" style="min-height:40px">Send to Bukku</button></div>`).join("")}`:""}
-      ${b.status!=="issued"&&w<d.weeks[0]?`<p style="margin:8px 0 0"><a class="btn ghost" href="office.html" style="width:100%">Settle this week in the office app</a></p>`:""}
+      ${b.status!=="issued"&&w<=d.weeks[0]?`<button data-auto="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Make this week's bill now","Buat bil minggu ini","现在开本周账单")}</button>
+        <p class="sub" style="margin:6px 0 0;text-align:center">Waive a cake or add a remark: <a href="office.html">office app</a></p>`:""}
       </div>`).join("")}</div>`).join("")}`;
     document.querySelectorAll("[data-bill]").forEach(b=>b.onclick=async()=>{ const [pid,ws]=b.dataset.bill.split("|"); b.disabled=true; b.textContent="Sending…";
       try{ const r=await save("bukkuSendBill",pid,ws); toast((r&&r.msg)||"Sent to Bukku as a draft."); fresh("billsWeeks",{},()=>bills()); }catch(e){ b.disabled=false; b.textContent="Send to Bukku (draft)"; if(e.message!=="signin") toast(e.message,true); } });
+    document.querySelectorAll("[data-auto]").forEach(b=>b.onclick=async()=>{ const [pid,ws]=b.dataset.auto.split("|");
+      const c=await ask(`Make ${plName(pid)}'s bill for the week of ${fmtD(ws)} now? It is made from the closing reports and DOs, the same as the Monday auto-bill.`,"Yes, make the bill now","No, wait for Monday"); if(c!==1) return;
+      b.disabled=true; b.textContent="Making the bill…";
+      try{ const r=await save("billAutoNow",pid,ws); toast((r&&r.msg)||"Bill made."); fresh("billsWeeks",{},()=>bills()); }catch(e){ b.disabled=false; b.textContent="Make this week's bill now"; if(e.message!=="signin") toast(e.message,true); } });
     document.querySelectorAll("[data-do]").forEach(b=>b.onclick=async()=>{ const [wid,id]=b.dataset.do.split("|"); b.disabled=true; b.textContent="Sending…";
       try{ const r=await save("bukkuSendDO",wid,id); toast((r&&r.msg)||"DO sent to Bukku."); b.closest(".row").remove(); }catch(e){ b.disabled=false; b.textContent="Send to Bukku"; if(e.message!=="signin") toast(e.message,true); } });
   });
