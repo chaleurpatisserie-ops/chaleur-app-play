@@ -1347,7 +1347,7 @@ function vToday(){
   const shared=`${INFO.proposals.length?`<div class="card info"><h3>Waiting for a supervisor (${INFO.proposals.length})</h3>${INFO.proposals.map(x=>`<div style="padding:8px 0;border-top:1px dashed var(--line)"><div>${esc(propText(x))}</div><div class="hint">${esc(x.by)} · ${esc(dtOf(x.at))}${x.why?` · “${esc(x.why)}”`:""}</div>${SUP()?`<div style="display:flex;gap:8px;margin-top:8px"><button class="cb sm ok" type="button" data-dec="${x.id}" data-ok="1">Approve</button><button class="cb sm ghost" type="button" data-dec="${x.id}" data-ok="0">Reject</button></div>`:""}</div>`).join("")}</div>`:""}
     ${INFO.brief&&(INFO.brief.warnings||[]).length?`<div class="card info"><h3>AI notes</h3><ul class="iss">${INFO.brief.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul><p class="hint">Updated ${esc(dtOf(INFO.brief.generatedAt))}</p></div>`:""}
     ${INFO.check&&INFO.check.items.length?`<div class="card info"><h3>Latest check</h3><ul class="iss">${INFO.check.items.map(i=>`<li class="${esc(i.sev)}">${esc(i.text)}</li>`).join("")}</ul><p class="hint">${esc(INFO.check.by)} · ${esc(dtOf(INFO.check.at))}</p></div>`:""}`;
-  return `<div class="stack">${head}${typeof hwBtn==="function"?hwBtn():""}${b2bCard()}${cards.join("")}${add}${extra}${mng}${shared}</div>`; /* v22.76: HQ Waste now */
+  return `<div class="stack">${head}${typeof hwBtn==="function"?hwBtn():""}${typeof adBtn==="function"?adBtn():""}${b2bCard()}${cards.join("")}${add}${extra}${mng}${shared}</div>`; /* v22.76: HQ Waste now */
 }
 /* the to-do form (people with "Add and edit to-dos") */
 function openTask(type,team,id){ let x=null; if(id){ x=(INFO.tasks||[]).find(y=>y.id===id); if(!x){ toast("Reload the page to edit this to-do."); return; } }
@@ -1468,7 +1468,7 @@ function vReport(kind){
   const curP=(list.find(([p])=>!partOf(kind,p)&&s0.need.includes(p))||list.find(([p])=>!partOf(kind,p))||[])[0];
   return `<div class="stack">
     <div><div class="pbar"><i style="width:${needed.length?Math.round(needed.filter(([p])=>partOf(kind,p)).length*100/needed.length):0}%"></i></div><div class="lh"><span>${s0.done?"✓ "+(kind==="opening"?"Opening":"Closing")+" report complete":`${needed.filter(([p])=>partOf(kind,p)).length} of ${needed.length} parts sent`}</span><span>${DATE!==INFO.today?esc(niceD(DATE)):""}</span></div></div>
-    ${late?`<p class="err">Late: still to do ${esc(tMiss(kind,s0).map(p=>partName(kind,p)).join(", "))}.</p>`:""}${kind==="opening"&&typeof hwBtn==="function"?hwBtn():""}
+    ${late?`<p class="err">Late: still to do ${esc(tMiss(kind,s0).map(p=>partName(kind,p)).join(", "))}.</p>`:""}${kind==="opening"&&typeof hwBtn==="function"?hwBtn():""}${kind==="opening"&&typeof adBtn==="function"?adBtn():""}
     ${legacy?`<div class="card"><b>Sent in one go by ${esc(r.by)} at ${esc(hmOf(r.at))}</b>. Sending a part now starts a new report.</div>`:""}
     ${list.map(([p,label],i)=>{ const x=partOf(kind,p), iss=(x&&x.issues)||[], bad=iss.some(z=>z.sev==="bad"), cur=!x&&p===curP;
       return `<div class="card pc ${x?"sent":""} ${cur?"cur":""}"><span class="no">${x?"✓":i+1}</span><div><div class="nm">${esc(label)}</div><div class="sb">${x?`${esc(x.by)} · ${esc(hmOf(x.at))}`:esc(p==="eq"?INFO.conf.equipment.length+" units · "+PHINT[kind][p]:PHINT[kind][p]||"")}${!x&&!s0.need.includes(p)?` · <i>optional today</i>`:""}${!x&&s0.need.includes(p)?` · <b class="when ${kind==="opening"&&isTimed(kind,p)?"t":""}">${esc(whenTxt(kind,p))}</b>`:""}</div></div>
@@ -1602,7 +1602,7 @@ function psPillUpd(id){ const s0=st("opening"), R=s0.prep||{}, sh=(INFO.prep||{}
 function vPrepPart(kind){ const s=st(kind), I=INFO.prep||{}, sh=I.sheet, R=s.prep||{};
   if(PSBUSY) return `<div class="card"><b>Reading the prep sheet…</b><p class="hint">This takes a few seconds. Keep this page open.</p></div>`;
   const n=(s.prepPh||[]).length||(P2.op_prep?1:0);
-  if(!R.res) return `<p class="hint">1. On the printed sheet write how many you <b>actually made</b> in MADE for every row (0 if none), and why under NOTE when it is fewer. 2. Take a photo of the whole sheet (two if it has two pages — you can pick both from the gallery at once). The app reads it, then you check each number.</p>
+  if(!R.res) return `${typeof adSheetNote==="function"?adSheetNote():""}<p class="hint">1. On the printed sheet write how many you <b>actually made</b> in MADE for every row (0 if none), and why under NOTE when it is fewer. 2. Take a photo of the whole sheet (two if it has two pages — you can pick both from the gallery at once). The app reads it, then you check each number.</p>
     <div class="stack" style="margin-top:10px">${shotBox("op_prep",n>1?`Filled prep sheet · ${n} photos`:"Filled prep sheet","The whole sheet, flat, every row readable.")}
     ${P2.op_prep?`<button class="cb big full" type="button" data-act="psRead">Read the sheet ›</button>`:""}
     ${sh?`<div class="card flat"><b>On the sheet</b> <span class="hint">· printed ${esc(hmOf(sh.at))}${sh.by?" by "+esc(sh.by):""}</span><ul class="items" style="margin-top:6px">${(sh.rows||[]).map((r,i)=>`<li>${i+1}. ${esc(r.name)} · To make <b>${r.toMake}</b></li>`).join("")}</ul></div>`:`<p class="hint">No printed record of ${esc(niceD(DATE))}'s sheet in the app — that is fine: the reader finds the cake names on the photo.</p>`}</div>${noteBox(kind,"prep")}`;
@@ -1612,7 +1612,7 @@ function vPrepPart(kind){ const s=st(kind), I=INFO.prep||{}, sh=I.sheet, R=s.pre
     res.printedDate&&res.printedDate!==DATE?`<p class="err">This sheet looks like it is for ${esc(niceD(res.printedDate))}, not ${esc(niceD(DATE))}. Check you snapped today's sheet.</p>`:"",
     (res.unclear||[]).length?`<p class="hint">Could not read: ${res.unclear.map(esc).join(" · ")}</p>`:"",
     (res.extra||[]).length?`<p class="hint">Also written on the sheet (not a printed row): ${res.extra.map(x=>esc(x.name)+" "+x.made).join(", ")} — tell the supervisor to add it on the Prep list if it is real.</p>`:""].join("");
-  return msg+(res.free?`<p class="hint">Read without a printed record: check the cake names too.</p>`:"")+`<div class="card" style="padding:4px 14px">${rows.map(r=>{ const v=V[r.id]||{}, mv=v.made===""||v.made==null?null:+v.made, short=!fb&&r.toMake>0&&(mv==null?0:mv)<r.toMake; /* v22.77: blank = 0 made */
+  return (typeof adSheetNote==="function"?adSheetNote():"")+msg+(res.free?`<p class="hint">Read without a printed record: check the cake names too.</p>`:"")+`<div class="card" style="padding:4px 14px">${rows.map(r=>{ const v=V[r.id]||{}, mv=v.made===""||v.made==null?null:+v.made, short=!fb&&r.toMake>0&&(mv==null?0:mv)<r.toMake; /* v22.77: blank = 0 made */
       return `<div style="border-top:1px solid var(--cline);padding:10px 0"><div class="ln2 c1"><div><b>${esc(r.name)}</b><small style="display:block" class="hint">${fb?"":`To make ${r.toMake} · `}<span data-pspill="${esc(r.id)}">${psPill(r,mv,fb)}</span></small></div>
         <div class="stp"><span class="lb">Made</span><div class="ctl"><button type="button" data-psq="${esc(r.id)}|-1" aria-label="One less">−</button><input type="number" inputmode="numeric" value="${mv==null?"":mv}" data-psv="${esc(r.id)}" aria-label="Made ${esc(r.name)}"><button type="button" data-psq="${esc(r.id)}|1" aria-label="One more">+</button></div></div></div>
         <input data-psn="${esc(r.id)}" value="${esc(v.note||"")}" placeholder="${short?(v.other?"type why short":"why short?"):"note (optional)"}" aria-label="Note ${esc(r.name)}" style="width:100%;margin-top:6px">${fb||!(r.toMake>0)?"":`<div class="hw-chips" style="margin-top:6px" data-pswrow="${esc(r.id)}"${short?"":" hidden"}>${PS_WHY.map(w=>`<button type="button" class="hw-chip" data-psw="${esc(r.id)}|${esc(w)}" aria-pressed="${w==="Other"?String(!!v.other):String(v.note===w)}">${esc(w)}</button>`).join("")}</div>`}</div>`; }).join("")}</div>
@@ -2030,6 +2030,60 @@ CA.tour.define({key:"kitchen",steps:tourSteps,ready:()=>!!INFO&&!V2&&!!TOK&&(TAB
 (function(){ CA.helper({auth:()=>TOK,page:()=>"Kitchen HQ › "+(V2==="deco"?"Finish & decorate":/^do:|^chk:|^rcv:/.test(V2)?"Delivery order":PART?partName(TAB,PART):((TABS.find(([k])=>k===TAB)||["",""])[1]))});
   const qt=new URLSearchParams(location.search).get("team"); if(qt==="am"||qt==="pm") teamSet(qt);
   const s=CA.get(); if(!s) return signIn(); TOK=s.t; boot2(); })();
+</script>
+<style>/* v23.20 add-on production */
+.hw-btn.ad{border-color:var(--accent);background:var(--soft)}.hw-btn.ad .hw-n{color:var(--accent)}.hw-btn.ad .ic{font-weight:700;color:var(--accent);font-size:26px;line-height:1;width:22px;text-align:center}
+.ad-l{display:block;font-size:12px;color:var(--muted);font-weight:500;line-height:1.35}.ad-to{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ad-to .hw-chip{border-radius:12px;text-align:left}
+</style>
+<script>
+/* v23.20 (Alfred 24 Dec 2026: "kitchen add on production 6 rudolph and 6 pecan tart … add this function button"): cakes made after the Made sheet
+   was sent. Cake, how many, where they go; saved at once on Made, and on the HQ display so the closing count expects them. */
+let AD=null; const adList=()=>((INFO&&INFO.addOn)||[]), adN=L=>L.reduce((a,e)=>a+(+e.qty||0),0);
+function adBtn(){ const n=adN(adList());
+  return `<button class="hw-btn ad" type="button" data-adopen="1"><span class="ic">+</span><span><b>Add-on production</b><small>${n?`<b class="hw-n">${n} added today</b> · `:""}Made more cakes after the prep sheet? Add them here.</small><small>Buat kek tambahan? Tambah di sini. · 加做了蛋糕？在这里添加。</small></span></button>`; }
+/* what the prep sheet screen says, so nobody counts the add-on twice */
+function adSheetNote(){ const L=adList(); return L.length?`<div class="hw-note"><b>Add-on already saved today:</b> ${L.map(e=>`${e.qty} × ${esc(prodOf(e.productId).name)}`).join(", ")}. <b>Don't add them to Made here</b>, the app does it.<span class="ad-l">Jangan masukkan lagi dalam Made. · 不要再加进 Made。</span></div>`:""; }
+async function adOpen(){ AD={info:null,pid:"",qty:1,to:"hq",counted:null,busy:false,err:"",ok:"",tok:hwTok()}; adDraw();
+  try{ const r=await run("hqAddOnInfo"); if(!AD) return; AD.info=r; }catch(e){ if(!AD) return; AD.err=(e&&e.message)||"Could not load. Check your internet and try again."; } adDraw(); }
+function adDraw(){ let box=document.getElementById("adsheet"); if(!box){ box=document.createElement("div"); box.id="adsheet"; document.body.appendChild(box); } if(!AD){ box.innerHTML=""; return; }
+  const I=AD.info, eb=(n,en,ms,zh)=>`<div class="eb">${n} · ${en} <span style="font-weight:500;text-transform:none;letter-spacing:0">${ms} · ${zh}</span></div>`; let body="";
+  if(!I) body=AD.err?`<div class="hw-note warn">${esc(AD.err)}</div>`:`<p class="hint"><span class="spin"></span> Loading…</p>`;
+  else { const prods=((INFO&&INFO.products)||[]).filter(p=>p.active!==false), on=p=>I.plan[p.id]!=null||(+I.made[p.id]||0)>0, main=prods.filter(on), others=prods.filter(p=>!on(p)), L=I.entries||[];
+    const chip=p=>`<button type="button" class="hw-chip" data-adp="${esc(p.id)}" aria-pressed="${AD.pid===p.id}">${esc(p.name)}${+I.made[p.id]?` <small>${+I.made[p.id]}</small>`:""}</button>`;
+    const now=+I.made[AD.pid]||0;
+    body=`${L.length?`<div class="hw-done"><div class="eb">Added today · ${esc(niceD(I.date))}</div>${L.map(e=>`<div class="hw-l"><span class="tx"><b>+${e.qty} ${esc(prodOf(e.productId).name)}</b><small>${e.to==="other"?"Outlet or order":"HQ display"} · ${esc(hmOf(e.at))} · ${esc(e.by)}</small></span>${I.counted?"":`<button type="button" class="lnk" data-adundo="${esc(e.id)}">Undo</button>`}</div>`).join("")}</div>`:""}
+    ${eb(1,"Which cake?","Kek apa?","哪种蛋糕？")}<div class="hw-chips">${(main.length?main:prods).map(chip).join("")}</div>
+    ${main.length&&others.length?`<details ${AD.pid&&others.some(p=>p.id===AD.pid)?"open":""}><summary class="lnk">Another cake · Kek lain · 其他蛋糕</summary><div class="hw-chips" style="margin-top:6px">${others.map(chip).join("")}</div></details>`:""}
+    ${AD.pid?`${eb(2,"How many more?","Tambah berapa?","加做几个？")}<div class="hw-step"><button type="button" data-adq="-1" aria-label="One less">−</button><input type="number" inputmode="numeric" min="1" max="99" id="ad-q" value="${esc(AD.qty)}" aria-label="How many more"><button type="button" data-adq="1" aria-label="One more">+</button></div>
+      <p class="hint" id="ad-sum" style="margin:0">${adSum(now)}</p>
+      ${eb(3,"Where do they go?","Hantar ke mana?","放去哪里？")}<div class="ad-to"><button type="button" class="hw-chip" data-adto="hq" aria-pressed="${AD.to==="hq"}">HQ display<span class="ad-l">Paparan HQ · HQ 展示柜</span></button><button type="button" class="hw-chip" data-adto="other" aria-pressed="${AD.to==="other"}">Outlet or order<span class="ad-l">Kedai / pesanan · 门店 / 订单</span></button></div>
+      ${AD.to==="hq"&&I.counted?`<div class="hw-note warn">Tonight's display count is already sent. Were these cakes in it?<span class="ad-l">Sudah dikira malam ini? · 今晚盘点有算进去吗？</span><label class="hw-opt"><input type="radio" name="adcnt" value="1" ${AD.counted===true?"checked":""}><span><b>Yes</b>, they were counted · Ya · 有</span></label><label class="hw-opt"><input type="radio" name="adcnt" value="0" ${AD.counted===false?"checked":""}><span><b>No</b>, made after the count · Tidak · 没有</span></label></div>`:""}`:""}`; }
+  box.innerHTML=`<div class="sheet"><div class="box hw-box" role="dialog" aria-modal="true" aria-label="Add-on production"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Add-on production</h3>${I?`<span class="pill">${esc(niceD(I.date))}</span>`:""}</div>
+    <p class="hint" style="margin:4px 0 0">Only the extra cakes made on top of the prep sheet.<span class="ad-l">Hanya kek tambahan. · 只填额外加做的数量。</span></p>
+    ${body}<div class="hw-st" id="ad-st" role="status">${AD.err&&I?`<span class="err">${esc(AD.err)}</span>`:AD.ok?esc(AD.ok):""}</div>
+    <div class="hw-row"><button class="cb ghost" type="button" data-adx="1">Close<span class="ad-l" style="color:inherit">Tutup · 关闭</span></button>${I&&AD.pid?`<button class="cb ok" type="button" data-adsave="1" ${AD.busy?"disabled":""}>${AD.busy?"Saving…":`Save<span class="ad-l" style="color:inherit">Simpan · 保存</span>`}</button>`:""}</div></div></div>`; }
+function adSum(now){ const q=+AD.qty||0, nm=esc(prodOf(AD.pid).name); return AD.info.madeSent?`${nm}: made ${now} + ${q} = <b>${now+q}</b> today.`:`${nm}: <b>+${q}</b> on top of the prep sheet, when it is sent.`; }
+async function adSave(){ const q=+AD.qty||0, me=AD, st=m=>{ me.ok=""; me.err=m; adDraw(); };
+  if(!Number.isInteger(q)||q<1||q>99) return st("How many cakes? (1 to 99)");
+  if(AD.to==="hq"&&AD.info.counted&&AD.counted==null) return st("Tap Yes or No: were they in tonight's display count?");
+  AD.busy=true; AD.err=""; adDraw(); const nm=prodOf(AD.pid).name;
+  try{ const r=await run("hqAddOnAdd",{productId:me.pid,qty:q,to:me.to,counted:me.counted,token:me.tok});
+    if(INFO&&r.date===DATE) INFO.addOn=r.entries; if(me.info.madeSent) me.info.made[me.pid]=(+me.info.made[me.pid]||0)+q; me.info.entries=r.entries;
+    Object.assign(me,{pid:"",qty:1,to:"hq",counted:null,busy:false,tok:hwTok(),ok:`✓ Saved: +${q} ${nm}. Pick the next cake, or Close.`}); if(AD===me) adDraw(); }
+  catch(e){ me.busy=false; const m=(e&&e.message)||"Could not save. Try again."; if(/^COUNTED\|/.test(m)){ me.info.counted=true; me.err="Tonight's display count was just sent. Answer the question above, then Save."; } else me.err=m; if(AD===me) adDraw(); } }
+document.addEventListener("click",async e=>{ if(!e.target.closest) return; if(e.target.closest("[data-adopen]")){ e.preventDefault(); e.stopPropagation(); adOpen(); return; }
+  if(!AD) return; const b=e.target.closest("[data-adp],[data-adq],[data-adto],[data-adsave],[data-adx],[data-adundo]"); if(!b) return; e.stopPropagation(); if(AD.busy) return; const d=b.dataset;
+  if(d.adx){ AD=null; adDraw(); if(typeof render==="function") render(); return; }
+  if(d.adp){ AD.pid=d.adp; AD.ok=""; AD.err=""; adDraw(); const x=document.getElementById("ad-q"); if(x) x.scrollIntoView({block:"center"}); return; }
+  if(d.adq){ AD.qty=Math.max(1,Math.min(99,(+AD.qty||0)+(+d.adq))); adDraw(); return; }
+  if(d.adto){ AD.to=d.adto; adDraw(); return; }
+  if(d.adsave){ await adSave(); return; }
+  if(d.adundo){ const me=AD, x=(me.info.entries||[]).find(z=>z.id===d.adundo); me.busy=true; b.disabled=true;
+    try{ const r=await run("hqAddOnUndo",me.info.date,d.adundo); if(me.info.madeSent&&x) me.info.made[x.productId]=Math.max(0,(+me.info.made[x.productId]||0)-x.qty); me.info.entries=r.entries; if(INFO&&r.date===DATE) INFO.addOn=r.entries; me.ok="Removed."; me.err=""; }
+    catch(z){ me.err=(z&&z.message)||"Could not remove."; } me.busy=false; if(AD===me) adDraw(); } },true);
+document.addEventListener("input",e=>{ if(!AD||e.target.id!=="ad-q") return; AD.qty=e.target.value===""?"":+e.target.value; const s=document.getElementById("ad-sum"); if(s) s.innerHTML=adSum(+AD.info.made[AD.pid]||0); });
+document.addEventListener("change",e=>{ if(AD&&e.target.name==="adcnt") AD.counted=e.target.value==="1"; });
+if((location.hash||"")==="#addon"){ setTimeout(function adAuto(){ if(typeof INFO!=="undefined"&&INFO) adOpen(); else setTimeout(adAuto,400); },300); }
 </script>
 <script>
 /* v22.76 HQ Waste now (Alfred 30 Oct: "i need the add on wastage thing for hq also, hq also always have wastage midway"): like the outlets'

@@ -2994,6 +2994,7 @@ function fmNamesPanel(F0){ const un=(F0&&F0.unmatched)||[], ed=S.ui.olEdit, draf
 function olCatalog(){ const seen={}; for(const o of Object.values((S.orders||{}).orders||{})) for(const it of o.items||[]){ const k=olKey(it); if(!seen[k]) seen[k]={key:k,sku:it.sku||"",name:it.name||"",desc:it.desc||"",n:0}; seen[k].n+=+it.qty||1; }
   for(const nm of Object.keys(OL_BOXES)){ const k="NAME:"+olNorm(nm+" box of "+OL_BOXES[nm].length); if(!seen[k]) seen[k]={key:k,sku:"",name:nm.replace(/\b\w/g,c=>c.toUpperCase())+" - Box of "+OL_BOXES[nm].length,desc:"",n:0}; }
   return Object.values(seen).map(x=>Object.assign(x,{cakes:olBreakdown({sku:x.sku,name:x.name,desc:x.desc}),saved:!!(cfg().orderlaMap||{})[x.key]})).sort((a,b)=>(a.cakes===null?0:1)-(b.cakes===null?0:1)||b.n-a.n||a.name.localeCompare(b.name)); }
+function adQ_(d,id){ const C=(typeof DBX!=="undefined"&&DBX.cache&&DBX.cache.addon)||{}, h=partners().find(p=>p.internal); return (((h&&C[h.id+"_"+d])||{}).entries||[]).filter(e=>e&&!e.gone&&e.productId===id).reduce((a,e)=>a+(+e.qty||0),0); }
 async function savePrep(d,fn){const cur=clone(S.prep||{}); const lim=add(today(),-30); for(const k in cur) if(k<lim) delete cur[k]; const x=cur[d]||(cur[d]={}); fn(x); await put("config/prep",cur);}
 const MARKH=()=>{const e=document.querySelector(".mono-ca");return e?e.innerHTML:"";};
 function printRaw(title,html){const w=window.open("","_blank"); if(!w){toast("Allow pop-ups to print");return;}
@@ -6048,7 +6049,7 @@ async function act(a,b){
       if(need.length){ R.ask=1; render(); toast(`${need.length} cake${need.length===1?"":"s"} made less than To make — tap why on ${need.length===1?"it":"each one"}`); const el=document.getElementById("pmr-"+need[0]); if(el) el.scrollIntoView({block:"center"}); return; } }
     if(!fb) ids.forEach(id=>{ if(V[id]==null||V[id].made===""||V[id].made==null) V[id]=Object.assign(V[id]||{},{made:"0"}); }); /* blank = 0 made */
     b.disabled=true; b.textContent="Saving…"; const who=(CA.get()||{}).name||""; let fbSnap=null; try{ fbSnap=prepSnap(d,planAll()); }catch(e){}
-    try{ await savePrep(d,x=>{ const before=JSON.stringify(x.made||{}); x.made=x.made||{}; x.reason=x.reason||{}; for(const id of ids){ x.made[id]=Math.max(0,+V[id].made||0); const n=String(V[id].note||"").trim(); if(n) x.reason[id]=n.slice(0,120); else if(x.made[id]>=((x.make||{})[id]??-1)) delete x.reason[id]; }
+    try{ await savePrep(d,x=>{ const before=JSON.stringify(x.made||{}); x.made=x.made||{}; x.reason=x.reason||{}; for(const id of ids){ x.made[id]=Math.max(0,+V[id].made||0)+adQ_(d,id); /* v23.20: add-on production is not on the sheet */ const n=String(V[id].note||"").trim(); if(n) x.reason[id]=n.slice(0,120); else if(x.made[id]>=((x.make||{})[id]??-1)) delete x.reason[id]; }
         x.madeBy=who; x.madeAt=new Date().toISOString(); x.madeSrc=R.res.aiError?"typed":"photo"; x.madePhoto=(R.res.photo||{}).id||""; x.madePhotoUrl=(R.res.photo||{}).url||"";
         (x.madeLog||(x.madeLog=[])).push({at:x.madeAt,by:who,src:x.madeSrc,photo:x.madePhoto,before:before.slice(0,600)}); x.madeLog=x.madeLog.slice(-20); lockBuild(x,who,x.madeAt,x.madeSrc,fbSnap); });
       S.ui.prepRead=null; toast("Made saved — the outlets and orders are updated"); try{ GS("madeNotify",d).catch(()=>{}); }catch(e){} /* v23.05 the Made sheet to CA Pastry Team */ }
