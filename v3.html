@@ -75,6 +75,7 @@ label{font-weight:600;font-size:14px}
 .dt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 table.grid7{border-collapse:collapse;width:100%;font-size:13px}table.grid7 th{font-weight:600;color:var(--muted);padding:4px 2px;text-align:center}table.grid7 td{padding:3px 2px;text-align:center}table.grid7 td:first-child{text-align:left;white-space:nowrap;padding-right:8px}
 .g7{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:700;text-decoration:none}.g7.ok{background:var(--ok-bg);color:var(--ok-tx)}.g7.warn{background:var(--warn-bg);color:var(--warn-tx)}.g7.bad{background:var(--bad-bg);color:var(--bad-tx)}
+@media print{body>*:not(#dopw){display:none!important}#dopw{position:static!important;background:none!important;padding:0!important}#dopw .card{box-shadow:none!important;border:0!important;max-height:none!important;max-width:none!important}#dopw button{display:none!important}}
 </style></head>
 <body>
 <div class="play">PLAYGROUND · NEW APP (v3) · test copy, same data as live</div>
@@ -378,7 +379,7 @@ function delivery(date){
       <div class="sub">${T("These earlier deliveries were never finished in the app. Until they are, the app plans too many cakes for that outlet and its weekly bill waits. If the cakes arrived, finish the steps now. If they never went out, tell the office.","Penghantaran lama ini belum ditanda. Jika kek sudah sampai, lengkapkan sekarang. Jika tidak dihantar, beritahu pejabat.","这些之前的送货还没标记。如果蛋糕已送到，请现在完成；如果没送出，请告诉办公室。")}</div>
       ${d.late.map(o=>`<div class="cnt"><div class="row" style="border:0;padding:0"><div class="n"><b>${esc(plName(o.pid))} · ${esc(fmtD(o.date))}</b><div class="sub">${esc(o.no||"Draft")} · ${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes${o.checkedAt?" · colours checked by "+esc(first(o.checkedBy)):""}</div></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="${o.checkedAt?"ghost":""}" data-ck="${esc(o.id)}">${o.checkedAt?"✓ ":"1 · "}${T("Check colours","Semak warna","核对颜色")}</button>
-        <button data-dl="${esc(o.id)}" ${o.checkedAt?"":"disabled"}>2 · ${T("Delivered","Sudah hantar","已送达")}</button></div></div>`).join("")}</div>`:""}
+        <button data-dl="${esc(o.id)}" ${o.checkedAt?"":"disabled"}>2 · ${T("Delivered","Sudah hantar","已送达")}</button></div>${o.checkedAt&&o.pid!=="hq"?`<p style="margin:8px 0 0"><button class="ghost" data-dop="${esc(o.id)}" style="width:100%">${T("Delivery order for the outlet","Pesanan hantar untuk outlet","给门店的送货单")}</button></p>`:""}</div>`).join("")}</div>`:""}
     ${d.dos.length?d.dos.map(o=>`<div class="card"><div class="sechd">${ico("outlets")}<h2>${esc(plName(o.pid))}<span class="t3">${esc(o.no||"Draft")}</span></h2></div>
       ${W.filter(x=>x.do_id===o.id).map(x=>o.status==="delivered"&&!(x.decision==="mark"&&x.marked_at)?"":dlvLine(x,"")).join("")}
       <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${o.status==="delivered"?"Delivered":o.checkedAt?"Colours checked":"Not checked yet"}</span>${o.checkedBy?" · checked by "+esc(first(o.checkedBy))+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
@@ -388,6 +389,7 @@ function delivery(date){
         <a class="btn ghost" href="#job/opening/deliveries">2 · ${T("Photo of the packed boxes","Foto kotak","拍装箱照片")}</a>
         <button data-dl="${esc(o.id)}" ${o.checkedAt?"":"disabled"}>3 · ${T("Delivered","Sudah hantar","已送达")}</button>
         ${o.checkedAt?"":`<div class="sub" style="text-align:center">Check the colours first, then Delivered opens.</div>`}</div>`:""}
+      ${o.checkedAt&&o.pid!=="hq"?`<p style="margin:8px 0 4px"><button class="ghost" data-dop="${esc(o.id)}" style="width:100%">${T("Delivery order for the outlet","Pesanan hantar untuk outlet","给门店的送货单")}</button></p>`:""}
       ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}<div class="sub">${esc(cap(l.colour))}${colDay(String(l.colour||"").toUpperCase())?" · made "+colDay(String(l.colour||"").toUpperCase()):""}</div></div><b>${l.qty}</b>${l.accepted!=null&&l.accepted!==l.qty?` <span class="pill warn">got ${l.accepted}</span>`:""}</div>`).join("")}
       <div class="sub" style="margin-top:6px">${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes</div></div>`).join("")
      :`<div class="card">${T("No delivery orders for this day.","Tiada pesanan hantar.","当天没有送货单。")}</div>`}
@@ -395,8 +397,21 @@ function delivery(date){
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>delivery(b.dataset.d));
     document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>checkForm(d.dos.concat(d.late||[]).find(o=>o.id===b.dataset.ck),cur));
     document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.concat(d.late||[]).find(o=>o.id===b.dataset.dl),cur));
+    document.querySelectorAll("[data-dop]").forEach(b=>b.onclick=()=>doPaper(d.dos.concat(d.late||[]).find(o=>o.id===b.dataset.dop)));
   });
 }
+/* 28 Dec 2026: partners kept getting a delivery order that did not match the box (Jiran 24 Nov; Knocknock 27 Nov, 9, 13, 25 Dec), because the
+   paper was printed before the colour check changed the numbers. Here the paper only exists after the check, and it shows the checked numbers. */
+function doPaper(o){ if(!o) return; const by={}; o.lines.forEach(l=>{ const q=+(o.status==="delivered"&&l.accepted!=null?l.accepted:l.qty)||0; if(!q) return; const r=by[l.id]||(by[l.id]={n:0,c:[]}); r.n+=q; r.c.push(q+" "+cap(l.colour)); });
+  const ids=Object.keys(by).sort((a,b)=>pname(a).localeCompare(pname(b))), tot=ids.reduce((s,k)=>s+by[k].n,0);
+  const w=sheet(`<div id="dop"><h2 style="margin-bottom:2px">Delivery order ${esc(o.no||"")}</h2>
+    <div class="sub">Chaleur Atelier · ${esc(plName(o.pid))} · ${esc(fmtD(o.date))}</div>
+    <div class="sub">Colours checked by ${esc(first(o.checkedBy))} at ${tm(o.checkedAt)}${o.status==="delivered"?" · delivered":""}</div>
+    ${ids.map(k=>`<div class="row"><div class="n"><b>${esc(pname(k))}</b><div class="sub">${esc(by[k].c.join(" · "))}</div></div><b style="font-size:20px">${by[k].n}</b></div>`).join("")}
+    <div class="row"><div class="n"><b>Total · Jumlah · 总数</b></div><b style="font-size:20px">${tot}</b></div>
+    <p class="sub">Received by · Diterima oleh · 签收: ______________________</p></div>
+    <p><button id="dopp" style="width:100%">${T("Print or save as PDF","Cetak atau simpan PDF","打印或存为 PDF")}</button></p>`);
+  w.id="dopw"; w.querySelector("#dopp").onclick=()=>window.print(); }
 /* the 7 day-sticker colours (same order as COLS: BLACK = Sun ... PURPLE = Sat) */
 const COLOURS=["BLACK","ORANGE","YELLOW","GREEN","BLUE","RED","PURPLE"];
 const cap=c=>{c=String(c||"");return c.charAt(0)+c.slice(1).toLowerCase();};
