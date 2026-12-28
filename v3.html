@@ -83,10 +83,15 @@ table.grid7{border-collapse:collapse;width:100%;font-size:13px}table.grid7 th{fo
 <nav id="nav"></nav>
 <script>
 "use strict";
-const GAS="https://script.google.com/macros/s/AKfycbxVo4z8kH9lX5GKEhvJtBXeH2EzLXOYpbgy_L8ORY3M7TwfSJmweCzs4XdzDTWetK063Q/exec";
-const FN="https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/ca";
-const OLD="classic.html"; // the previous playground app (still used for votes, office and other saves)
-const K="chaleur.s", KT="ca3.ticket", KC="ca3.cache.";
+/* One page for both sites (28 Dec 2026): the live address uses the live server and its own saved keys; any other address is the playground.
+   The live side stays closed on the server until Alfred says "go". */
+const LIVE=/^\/chaleur-app\//.test(location.pathname), ENV=LIVE?"live":"play";
+const GAS=LIVE?"https://script.google.com/macros/s/AKfycbyX_DH98Kfqa3SHKgM_XXCM7MIJaJokTbjuCq8Rcf6uueS7kSDy7wg2CmvXsOACtZfivw/exec":"https://script.google.com/macros/s/AKfycbxVo4z8kH9lX5GKEhvJtBXeH2EzLXOYpbgy_L8ORY3M7TwfSJmweCzs4XdzDTWetK063Q/exec";
+const FNB="https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/", FN=FNB+"ca";
+const OLD=LIVE?"index.html?classic=1":"classic.html"; // the app used before this one: the quick way back
+const K="chaleur.s", KT=LIVE?"ca3.ticket.live":"ca3.ticket", KC=LIVE?"ca3.live.cache.":"ca3.cache.";
+window.CA3={s:ENV,ticketKey:KT,fnBase:FNB}; // read by assist.js
+if(LIVE){ document.title="Chaleur Atelier"; document.addEventListener("DOMContentLoaded",()=>{const p=document.querySelector(".play"); if(p)p.remove();}); }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const T=(en,ms,zh)=>`${esc(en)}<span class="t3">${esc(ms)} · ${esc(zh)}</span>`;
@@ -97,10 +102,18 @@ const tm=s=>{try{return new Date(s).toLocaleTimeString("en-GB",{hour:"2-digit",m
 const rd=st=>{try{const v=st.getItem(K);return v?JSON.parse(v):null}catch(e){return null}};
 function session(){const s=rd(sessionStorage)||rd(localStorage); if(s&&(!s.t||(s.exp&&Date.now()>s.exp)))return null; return s;}
 
-/* Apps Script call (sign-in only here; saves stay in the current app for now) */
+/* Weak signal (28 Dec 2026): every call has a time limit and one plain message. Nothing typed is thrown away, and pressing the button again is safe:
+   the server ignores a second copy of the same report, and a delivery that is already saved answers "already". */
+const NETMSG="No signal, or the answer took too long. Nothing you typed is lost. Check the signal, then press the button again. · Tiada isyarat. Cuba lagi. · 没有信号，请再试。";
+async function post(url,body,ms,ct){ const c=new AbortController(), h=setTimeout(()=>c.abort(),ms);
+  try{ return await fetch(url,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":ct},body:JSON.stringify(body),signal:c.signal}); }
+  catch(e){ const x=new Error(NETMSG); x.net=true; x.slow=e&&e.name==="AbortError"; throw x; } finally{ clearTimeout(h); } }
+const SLOW={prepSheetRead:150000,hqSubmitPart:150000,bukkuSendBill:120000,bukkuSendDO:120000}, AGAIN={caTicket:1,hqInfo:1,calInfo:1};
 async function gas(fn,args){
-  const r=await fetch(GAS,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})});
-  const j=JSON.parse(await r.text()); if(!j.ok)throw new Error(j.error||"Something went wrong."); return j.result;
+  let r; try{ r=await post(GAS,{fn,args},SLOW[fn]||60000,"text/plain;charset=utf-8"); }
+  catch(e){ if(!AGAIN[fn]||e.slow||navigator.onLine===false) throw e; await new Promise(z=>setTimeout(z,1500)); r=await post(GAS,{fn,args},60000,"text/plain;charset=utf-8"); } /* reads only: one quiet second try */
+  let j; try{ j=JSON.parse(await r.text()); }catch(e){ throw new Error("The server is busy. Wait a minute, then press the button again. · Pelayan sibuk, cuba lagi. · 服务器忙，请稍后再试。"); }
+  if(!j.ok)throw new Error(j.error||"Something went wrong."); return j.result;
 }
 /* ticket: one Apps Script call per 12 hours, then every read goes straight to Supabase */
 async function ticket(force){
@@ -111,11 +124,11 @@ async function ticket(force){
 let lastMs=0;
 async function api(fn,a,retry){
   const t0=performance.now();
-  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:"play",fn,a:a||{},t:await ticket()})});
-  const j=await r.json();
+  const r=await post(FN,{s:ENV,fn,a:a||{},t:await ticket()},20000,"application/json");
+  let j; try{ j=await r.json(); }catch(e){ const x=new Error(NETMSG); x.net=true; throw x; }
   if(!j.ok){ if(/sign in/i.test(j.error||"")&&!retry){localStorage.removeItem(KT); return api(fn,a,true);} throw new Error(j.error||"Error"); }
   lastMs=Math.round(performance.now()-t0);
-  try{localStorage.setItem(KC+fn+JSON.stringify(a||{}),JSON.stringify(j.data));}catch(e){}
+  try{localStorage.setItem(KC+fn+JSON.stringify(a||{}),JSON.stringify(j.data)); localStorage.setItem(KC+"@"+fn+JSON.stringify(a||{}),String(Date.now()));}catch(e){}
   return j.data;
 }
 const cached=(fn,a)=>{try{return JSON.parse(localStorage.getItem(KC+fn+JSON.stringify(a||{}))||"null")}catch(e){return null}};
@@ -125,20 +138,29 @@ async function load(fn,a,draw){
   try{const d=await api(fn,a); draw(d,false); speed();}
   catch(e){ if(e.message==="signin")return signin();
     if(/sign in again/i.test(e.message||"")){ try{localStorage.removeItem(K);sessionStorage.removeItem(K);localStorage.removeItem(KT);}catch(x){} return signin("Your saved sign-in has expired. Please sign in once more."); }
-    if(!c)$("#main").innerHTML=`<div class="card err">${esc(e.message)}</div>`; }
+    if(c){ if(e.net) oldNote(fn,a); return; }
+    $("#main").innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><p><button id="again" style="width:100%">${T("Try again","Cuba lagi","再试一次")}</button></p><p><a class="btn ghost" href="${OLD}" style="width:100%">${T("Open the previous app","Buka aplikasi lama","打开旧版应用")}</a></p></div>`; $("#again").onclick=route; }
 }
+/* no signal but a saved copy is on screen: say so, with its time */
+function oldNote(fn,a){ const m=$("#main"); if(!m||$("#oldn")) return; const at=+localStorage.getItem(KC+"@"+fn+JSON.stringify(a||{}))||0;
+  const d=document.createElement("div"); d.id="oldn"; d.className="al bad"; d.style.margin="0 0 10px";
+  d.innerHTML=T("No signal. These are the numbers saved"+(at?" at "+tm(at):" earlier")+". They may have changed.","Tiada isyarat. Ini nombor yang disimpan tadi.","没有信号。这是之前保存的数字。")+` <button class="ghost" style="min-height:36px;padding:4px 12px;margin-top:6px">${T("Try again","Cuba lagi","再试一次")}</button>`;
+  d.querySelector("button").onclick=route; m.prepend(d); }
+const formOpen=()=>/^#job\//.test(location.hash)||!!document.querySelector("#mread,#msend,#cks,#dls,#wvs,#sgw");
+addEventListener("offline",()=>toast("No signal. Keep this page open. · Tiada isyarat · 没有信号",true));
+addEventListener("online",()=>{ toast("Signal is back. · Isyarat kembali · 信号恢复"); if(!formOpen()&&!document.querySelector("input:focus")) route(); });
 function speed(){ return; const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
 
 let CAT=null, ME=null;
 /* ---------- saving (phase 3): the same Apps Script save functions the current app uses, so the rules stay the same ---------- */
 async function save(fn,...args){
-  const s=session(); if(!s){signin("Please sign in again.");throw new Error("signin");}
+  const s=session(); if(!s){ signin("Please sign in again.",formOpen()); throw new Error("signin"); }
   try{ return await gas(fn,[s.t,...args]); }
-  catch(e){ if(/sign in again|expired/i.test(e.message||"")){ localStorage.removeItem(K); sessionStorage.removeItem(K); signin(e.message); } throw e; }
+  catch(e){ if(!e.net&&/sign in again|expired/i.test(e.message||"")){ localStorage.removeItem(K); sessionStorage.removeItem(K); signin(e.message,formOpen()); throw new Error("signin"); } throw e; }
 }
 function toast(msg,bad){ let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);}
   t.style.cssText="position:fixed;left:12px;right:12px;bottom:76px;z-index:30;padding:12px 14px;border-radius:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.18);"+(bad?"background:#fde2df;color:#b42318":"background:#dff1e5;color:#2f7d4f");
-  t.textContent=msg; clearTimeout(t._h); t._h=setTimeout(()=>t.remove(),4500); }
+  t.textContent=msg; clearTimeout(t._h); t._h=setTimeout(()=>t.remove(),Math.max(4500,String(msg).length*70)); }
 /* golden rule: when the app stops someone with a question, give two ready answers */
 function ask(q,a1,a2){ return new Promise(res=>{ const w=document.createElement("div");
   w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
@@ -252,6 +274,7 @@ function prep(date){
     <div class="seg" id="pdays">${d.days.slice(-7).reverse().map(x=>`<button class="${x===d.date?"on":""}" data-d="${x}">${x===tdy?"Today":fmtD(x)}</button>`).join("")}</div>
     <div class="card">${sec("kitchen","Prep list · "+fmtD(d.date),"Senarai prep","备料清单")}
       <div class="sub">${d.locked?"Locked by "+esc(d.by)+" at "+tm(d.at):"Not locked yet"} · ${tot("make")} to make · ${d.rows.length} cakes</div>
+      ${(d.late||[]).length?`<a href="#delivery" class="al bad" style="display:block;text-decoration:none">${T(d.late.length+" earlier "+(d.late.length>1?"deliveries are":"delivery is")+" not marked Delivered ("+d.late.map(x=>plName(x.pid)+" "+fmtD(x.date)).join(", ")+"). The numbers for that outlet may be too high. Tap here to finish.","Penghantaran lama belum ditanda. Tekan di sini.","之前的送货未标记送达，点这里完成。")}</a>`:""}
       ${short.length?`<div class="al bad">${T("Made less than planned: "+short.map(r=>r.name+" "+r.made+"/"+r.make).join(", "),"Dibuat kurang daripada rancangan","做的比计划少")}</div>`:""}
       <div class="sub" style="margin:8px 0 2px">${T("Big number = to make today. Need = all places together; the rest comes from yesterday's stock.","Nombor besar = perlu dibuat hari ini","大数字 = 今天要做的数量")}</div>
       ${d.rows.map(r=>`<div class="row"><div class="n"><b>${esc(r.name)}</b>
@@ -291,7 +314,7 @@ async function madeForm(d){
       const mv=(d.made&&d.made.vals)||{};
       (res.rows||[]).forEach(r=>{ S.vals[r.id]={made:r.made!=null?String(r.made):res.aiError&&mv[r.id]!=null?String(mv[r.id]):"",note:r.note||""}; });
       S.busy=false; if(location.hash!==here||!$("#mread")) return; step2(); window.scrollTo(0,0); }
-    catch(e){ S.busy=false; if(e.message!=="signin"&&$("#mread")){ step1(); toast(e.message,true); } } };
+    catch(e){ S.busy=false; if($("#mread")) step1(); if(e.message!=="signin") toast(e.message,true); } };
   const short=r=>+r.toMake>0&&(+S.vals[r.id].made||0)<+r.toMake;
   const step2=()=>{ const R=S.res;
     $("#main").innerHTML=`<div class="card"><h2>${T("Check the numbers","Semak nombor","核对数量")}</h2>
@@ -331,7 +354,7 @@ function prepFresh(date){ fresh("prep",date?{date}:{},()=>prep(date)); }
 /* 28 Dec 2026: photos staff post in the partner WhatsApp group, checked by the wa-delivery function. Extra information only: if it fails, the screen works without it. */
 let DLV={date:"",photos:[],at:0};
 async function dlvPhotos(date){ if(DLV.date===date&&Date.now()-DLV.at<20000) return;
-  try{ const r=await fetch(FN.replace(/ca$/,"wa-delivery")+"?do=screen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:await ticket(),date})}), j=await r.json(); if(!j.ok) return;
+  try{ const r=await fetch(FN.replace(/ca$/,"wa-delivery")+"?do=screen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:ENV,t:await ticket(),date})}), j=await r.json(); if(!j.ok) return;
     const ph=((j.data||{}).photos||[]).filter(x=>x.decision!=="already"), same=DLV.date===date&&JSON.stringify(ph)===JSON.stringify(DLV.photos); DLV={date,photos:ph,at:Date.now()};
     if(!same&&/^#delivery/.test(location.hash)&&$("#dlvD")&&$("#dlvD").dataset.date===date&&ph.length) delivery(date); }catch(e){} }
 function dlvLine(x,pre){ const t=tm(x.at);
@@ -351,6 +374,11 @@ function delivery(date){
     const W=(DLV.date===cur&&DLV.photos)||[];
     $("#main").innerHTML=`<div class="seg" id="dlvD" data-date="${cur}">${days.map(x=>`<button class="${x===cur?"on":""}" data-d="${x}">${x===now?"Today":fmtD(x)}</button>`).join("")}</div>
     ${W.filter(x=>!d.dos.some(o=>o.id===x.do_id)).map(x=>dlvLine(x,plName(x.pid)+": ")).join("")}
+    ${(d.late||[]).length?`<div class="card" style="border:2px solid var(--bad-tx,#b42318)">${sec("outlets","Not marked delivered","Belum ditanda dihantar","尚未标记送达")}
+      <div class="sub">${T("These earlier deliveries were never finished in the app. Until they are, the app plans too many cakes for that outlet and its weekly bill waits. If the cakes arrived, finish the steps now. If they never went out, tell the office.","Penghantaran lama ini belum ditanda. Jika kek sudah sampai, lengkapkan sekarang. Jika tidak dihantar, beritahu pejabat.","这些之前的送货还没标记。如果蛋糕已送到，请现在完成；如果没送出，请告诉办公室。")}</div>
+      ${d.late.map(o=>`<div class="cnt"><div class="row" style="border:0;padding:0"><div class="n"><b>${esc(plName(o.pid))} · ${esc(fmtD(o.date))}</b><div class="sub">${esc(o.no||"Draft")} · ${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes${o.checkedAt?" · colours checked by "+esc(first(o.checkedBy)):""}</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="${o.checkedAt?"ghost":""}" data-ck="${esc(o.id)}">${o.checkedAt?"✓ ":"1 · "}${T("Check colours","Semak warna","核对颜色")}</button>
+        <button data-dl="${esc(o.id)}" ${o.checkedAt?"":"disabled"}>2 · ${T("Delivered","Sudah hantar","已送达")}</button></div></div>`).join("")}</div>`:""}
     ${d.dos.length?d.dos.map(o=>`<div class="card"><div class="sechd">${ico("outlets")}<h2>${esc(plName(o.pid))}<span class="t3">${esc(o.no||"Draft")}</span></h2></div>
       ${W.filter(x=>x.do_id===o.id).map(x=>o.status==="delivered"&&!(x.decision==="mark"&&x.marked_at)?"":dlvLine(x,"")).join("")}
       <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${o.status==="delivered"?"Delivered":o.checkedAt?"Colours checked":"Not checked yet"}</span>${o.checkedBy?" · checked by "+esc(first(o.checkedBy))+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
@@ -365,8 +393,8 @@ function delivery(date){
      :`<div class="card">${T("No delivery orders for this day.","Tiada pesanan hantar.","当天没有送货单。")}</div>`}
 `;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>delivery(b.dataset.d));
-    document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>checkForm(d.dos.find(o=>o.id===b.dataset.ck),cur));
-    document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.find(o=>o.id===b.dataset.dl),cur));
+    document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>checkForm(d.dos.concat(d.late||[]).find(o=>o.id===b.dataset.ck),cur));
+    document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.concat(d.late||[]).find(o=>o.id===b.dataset.dl),cur));
   });
 }
 /* the 7 day-sticker colours (same order as COLS: BLACK = Sun ... PURPLE = Sat) */
@@ -385,7 +413,8 @@ function checkForm(o,date){
     $("#ckb").onclick=()=>delivery(date);
     $("#cks").onclick=async()=>{ const b=$("#cks"); b.disabled=true; b.textContent="Saving…";
       try{ const r=await save("hqDoCheck",o.id,rows); toast((r&&r.msg)||"Check saved."); fresh("deliveries",{date},()=>delivery(date)); }
-      catch(e){ b.disabled=false; b.textContent="Save check"; if(e.message!=="signin") toast(e.message,true); } };
+      catch(e){ if(/already delivered|is gone/i.test(e.message||"")){ toast(e.message); return fresh("deliveries",{date},()=>delivery(date)); } /* a teammate finished it first */
+        b.disabled=false; b.textContent="Save check"; if(e.message!=="signin") toast(e.message,true); } };
   }; draw();
 }
 function deliverForm(o,date){
@@ -402,7 +431,8 @@ function deliverForm(o,date){
     if(short){ const c=await ask("Some cakes were not taken. Save it like this?","Yes, save what they took","No, let me fix the numbers"); if(c===2) return; }
     const b=$("#dls"); b.disabled=true; b.textContent="Saving…";
     try{ const r=await save("hqDoDeliver",o.id,acc,$("#dln").value.trim()); toast((r&&r.msg)||"Delivery saved."); fresh("deliveries",{date},()=>delivery(date)); }
-    catch(e){ b.disabled=false; b.textContent="Save delivery"; if(e.message!=="signin") toast(e.message,true); } };
+    catch(e){ if(/is gone/i.test(e.message||"")){ toast(e.message); return fresh("deliveries",{date},()=>delivery(date)); }
+      b.disabled=false; b.textContent="Save delivery"; if(e.message!=="signin") toast(e.message,true); } };
 }
 
 /* HQ (28 Dec 2026): the two fridge checks and the HQ display, nothing else */
@@ -674,22 +704,28 @@ function waiveForm(x,putW){ const w=sheet(`<h2>${T("Waive a cake","Kecualikan ke
     try{ await putW(x,[...x.b.waive,{id,qty,reason}]); w.remove(); toast("Waived. It goes on the credit note."); }catch(e){ b.disabled=false; b.textContent="Waive it"; if(e.message!=="signin") toast(e.message,true); } }; }
 
 /* ---------- sign-in (same PIN as the current app) ---------- */
-function signin(msg){
-  $("#ttl").textContent="Chaleur Atelier"; $("#who").textContent="Back office"; $("#nav").innerHTML=""; $("#acct").hidden=true;
-  $("#main").innerHTML=`<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:center;margin:6px 0 14px"><span class="logo" style="width:72px;height:72px;border-radius:20px">${document.querySelector(".hd .logo").innerHTML}</span></div>
+function signin(msg,over){
+  let box;
+  if(over){ if($("#sgw")) return; box=document.createElement("div"); box.id="sgw"; box.style.cssText="position:fixed;inset:0;z-index:50;background:rgba(43,27,30,.55);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto"; document.body.appendChild(box); }
+  else { const w=$("#sgw"); if(w) w.remove(); $("#ttl").textContent="Chaleur Atelier"; $("#who").textContent="Back office"; $("#nav").innerHTML=""; $("#acct").hidden=true; box=$("#main"); }
+  box.innerHTML=`<div class="card" style="margin-top:8px;width:100%;max-width:520px"><div style="display:flex;justify-content:center;margin:6px 0 14px"><span class="logo" style="width:72px;height:72px;border-radius:20px">${document.querySelector(".hd .logo").innerHTML}</span></div>
     <h2 style="text-align:center">${T("Sign in","Log masuk","登录")}</h2>${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:""}
+    ${over?`<p class="sub" style="text-align:center">${T("Your numbers and photos are still here. Sign in, then press Send again.","Nombor dan gambar anda masih ada. Log masuk, kemudian tekan Hantar lagi.","您填的数字和照片还在。登录后再按提交。")}</p>`:""}
     <label for="id">${T("Phone number or name","Nombor telefon atau nama","电话号码或名字")}</label><input id="id" autocomplete="username" autocapitalize="characters">
     <label for="pin">PIN · PIN · 密码</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
-    <button id="go" style="width:100%;margin-top:4px">${T("Sign in","Log masuk","登录")}</button><p id="st" class="sub" style="text-align:center;min-height:18px"></p></div>`;
-  try{$("#id").value=localStorage.getItem("chaleur.lastid")||"";}catch(e){}
-  $("#pin").onkeydown=e=>{if(e.key==="Enter")$("#go").click();};
-  $("#go").onclick=async()=>{
-    const id=$("#id").value.trim(),pin=$("#pin").value.trim(); if(!id||!pin)return;
-    $("#st").textContent="Signing in…"; $("#go").disabled=true;
+    <button id="go" style="width:100%;margin-top:4px">${T("Sign in","Log masuk","登录")}</button><p id="st" class="sub" style="text-align:center;min-height:18px"></p>
+    ${over?"":`<p style="text-align:center;margin:0"><a href="${OLD}" class="sub">${T("Open the previous app","Buka aplikasi lama","打开旧版应用")}</a></p>`}</div>`;
+  const q=x=>box.querySelector(x);
+  try{q("#id").value=localStorage.getItem("chaleur.lastid")||(rd(localStorage)||{}).name||"";}catch(e){}
+  q("#pin").onkeydown=e=>{if(e.key==="Enter")q("#go").click();};
+  q("#go").onclick=async()=>{
+    const id=q("#id").value.trim(),pin=q("#pin").value.trim(); if(!id||!pin)return;
+    q("#st").className="sub"; q("#st").textContent="Signing in…"; q("#go").disabled=true;
     try{const r=await gas("login",[id,pin,true]);
       localStorage.setItem(K,JSON.stringify({t:r.token,name:r.name,role:r.role,exp:r.exp,remember:true,perms:r.perms,label:r.label,area:r.area}));
-      localStorage.removeItem(KT); route();}
-    catch(e){signin(e.message);}
+      localStorage.removeItem(KT);
+      if(over){ box.remove(); toast("Signed in. Now press Send again. · Tekan Hantar lagi. · 请再按提交。"); } else route(); }
+    catch(e){ q("#st").className="err"; q("#st").textContent=e.message; q("#go").disabled=false; }
   };
 }
 
@@ -864,8 +900,17 @@ function jPayload(kind,part,s,info){ const d={};
 
 
 /* who is signed in (office or not): decides the Bills tab. The last answer is used at once, then checked again. */
+/* FeedMe emails a link the server cannot open. The old office page fetched it in the browser; without this the HQ till sales would stop
+   coming in once the office uses the new app. Quiet, once per page load, office accounts only. */
+let fmTried=false;
+async function fmPull(){ if(fmTried||!ME||!ME.office||!session()) return; fmTried=true;
+  try{ const p=(await api("feedme",{})).pending||{};
+    for(const d of Object.keys(p).sort()){ const l=(p[d].links||[]).find(x=>/^https:\/\/[a-z0-9.-]*feedme(api)?\.(com|cc)\//i.test(x.href||"")); if(!l) continue;
+      try{ const r=await fetch(l.href,{credentials:"omit"}); if(!r.ok) continue; const buf=new Uint8Array(await r.arrayBuffer()); if(buf.length<200||buf[0]!==0x50||buf[1]!==0x4b) continue;
+        let s=""; for(let i=0;i<buf.length;i+=0x8000) s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+        await gas("feedmeUpload",[session().t,d,p[d].msg,btoa(s),l.label||""]); }catch(e){} } }catch(e){} }
 async function meLoad(cur){ const c=cached("me",{}); if(c&&!ME) ME=c;
-  try{ const m=await api("me",{}), was=!!(ME&&ME.office); ME=m; if(was!==!!m.office) navDraw(cur); if(!m.office&&location.hash==="#bills") location.hash="#prep"; }catch(e){} }
+  try{ const m=await api("me",{}), was=!!(ME&&ME.office); ME=m; if(was!==!!m.office) navDraw(cur); if(!m.office&&location.hash==="#bills") location.hash="#prep"; fmPull(); }catch(e){} }
 function account(){ const n=(session()||{}).name||"";
   const w=sheet(`<h2>${T("Signed in as "+n,"Log masuk sebagai "+n,"已登录 "+n)}</h2>
     <p><button id="out" style="width:100%">${T("Sign out","Log keluar","退出登录")}</button></p>
@@ -885,7 +930,7 @@ async function route(){
 }
 addEventListener("hashchange",route);
 /* reopening the app (phone unlocked, tab switched back) shows fresh numbers; job forms are left alone so nothing typed is lost */
-let hidAt=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){hidAt=Date.now();return;} if(Date.now()-hidAt>60000&&!/^#job\//.test(location.hash)&&!document.querySelector("input:focus,#mread,#msend,#cks,#dls,#wvs")) route(); });
+let hidAt=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){hidAt=Date.now();return;} if(Date.now()-hidAt>60000&&!formOpen()&&!document.querySelector("input:focus")) route(); });
 route();
 </script>
 <script src="assist.js" defer onerror="this.remove()"></script>
