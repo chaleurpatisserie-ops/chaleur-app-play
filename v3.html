@@ -437,7 +437,7 @@ function deliverForm(o,date){
 
 /* HQ (28 Dec 2026): the two fridge checks and the HQ display, nothing else */
 function hq(){
-  $("#ttl").textContent="HQ kitchen";
+  $("#ttl").textContent="HQ kitchen"; if(!(JINFO&&Date.now()-JAT<45000)) jFetch().catch(()=>{}); /* get the forms' facts ready */
   load("home",{},d=>{ const J=d.jobs, f=(k,id)=>J[k].find(p=>p.id===id)||{};
     const row=(k,id,en,ms,zh)=>{ const p=f(k,id); return `<a class="row" href="#job/${k}/${id}"><div class="n"><b>${T(en,ms,zh)}</b></div>${p.done?`<span class="pill ok">✓ ${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="pill warn">${T("To do","Belum","未做")}</span>`}<span class="go" style="width:30px;height:30px;font-size:18px">›</span></a>`; };
     $("#main").innerHTML=`<div class="card">${sec("kitchen","Morning · by "+J.openBy,"Pagi","早上")}
@@ -747,7 +747,17 @@ const PDB=(()=>{ let p=null; const db=()=>p||(p=new Promise((res,rej)=>{ const r
       c.onsuccess=()=>{ const x=c.result; if(!x) return res(out); out[String(x.key).slice(pre.length)]=x.value; x.continue(); }; c.onerror=()=>res(out); }); }catch(e){ return {}; } } }; })();
 const JPART={opening:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],display:["Cakes on the HQ display","Kek di paparan HQ","HQ 展示柜的蛋糕"],deliveries:["Outlet deliveries","Hantaran kedai","门店送货"]},
   closing:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],count:["HQ display count","Kiraan paparan HQ","HQ 展示柜盘点"],lists:["Mise en place lists","Senarai mise en place","备料清单"]}};
-async function jInfo(force){ if(!force&&JINFO&&Date.now()-JAT<45000) return JINFO; JINFO=await save("hqInfo",undefined); JAT=Date.now(); return JINFO; }
+/* 28 Dec 2026: the form's facts come from Apps Script and take 10 to 15 seconds. The HQ tab now asks for them as soon as it opens, and a copy
+   up to 3 minutes old opens the form at once while a fresh one loads. If the fresh one differs and nothing was typed yet, the form is redrawn.
+   A part a teammate sent in the meantime is still caught by the server when sending. */
+const KJ=KC+"hqinfo"; let JP=null, JOLD=false;
+const jSig=i=>JSON.stringify([i&&i.day,i&&i.stock,i&&i.today]);
+function jFetch(){ return JP||(JP=save("hqInfo",undefined).then(i=>{ JINFO=i; JAT=Date.now(); JOLD=false; try{localStorage.setItem(KJ,JSON.stringify({at:JAT,i}));}catch(e){} return i; }).finally(()=>{JP=null;})); }
+async function jInfo(force){ if(!force&&JINFO&&Date.now()-JAT<45000) return JINFO;
+  if(!force){ try{ const c=JSON.parse(localStorage.getItem(KJ)||"null"), now=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
+    if(c&&c.i&&c.i.today===now&&Date.now()-c.at<180000){ JINFO=c.i; JAT=c.at; JOLD=true; return JINFO; } }catch(e){} }
+  return jFetch(); }
+const jDrop=()=>{ JINFO=null; JOLD=false; try{localStorage.removeItem(KJ);}catch(e){} };
 const jKey=(kind,part)=>"ca3.job."+(JINFO?JINFO.today:"")+"."+kind+"."+part;
 const jLoad=(kind,part)=>{try{return JSON.parse(localStorage.getItem(jKey(kind,part))||"null")}catch(e){return null}};
 const jSave=(kind,part,s)=>{try{localStorage.setItem(jKey(kind,part),JSON.stringify(s))}catch(e){}};
@@ -774,13 +784,15 @@ async function job(kind,part){
   /* 28 Dec 2026: new cakes reach HQ stock only through this morning count, so today's new cakes are suggested from the prep list (Made, up to HQ's need) */
   if(part==="display"&&!had&&!info.hqNew){ const pr=await api("prep",{date:info.today}).catch(()=>null), hid=(info.hq||{}).id||"hq";
     info.hqNew=((pr&&pr.rows)||[]).map(r=>[r.id,Math.min(+(r.made??r.make)||0,+(r.place||{})[hid]||0)]).filter(x=>x[1]>0); }
-  let s=jLoad(kind,part); if(!s){ s={note:"",nonce:nonce(),seen:(had&&had.id)||""}; jInit(kind,part,s,info); jSave(kind,part,s); }
+  let s=jLoad(kind,part), isNew=!s, typed=false; if(!s){ s={note:"",nonce:nonce(),seen:(had&&had.id)||""}; jInit(kind,part,s,info); jSave(kind,part,s); }
+  if(JOLD){ const here=location.hash, sig=jSig(info); jFetch().then(f=>{ if(location.hash!==here||jSig(f)===sig) return;
+      if(isNew&&!typed){ localStorage.removeItem(jKey(kind,part)); job(kind,part); } else toast("Numbers changed since this form opened. Check before sending. · Nombor berubah, sila semak. · 数字有变，请检查。",true); }).catch(()=>{}); }
   const draw=()=>{ $("#main").innerHTML=jHead(kind,part,info)+jBody(kind,part,s,info)+`
     <div class="card"><label>${T("Note (optional)","Nota","备注")}<input id="jnote" type="text" value="${esc(s.note||"")}"></label>
     <div id="jmiss"></div><button id="jsend" style="width:100%">${T("Send","Hantar","提交")}</button></div>`; wire(); miss(); };
   const miss=()=>{ const m=jMissing(kind,part,s,info), b=$("#jsend"); b.disabled=!!m.length;
     $("#jmiss").innerHTML=m.length?`<div class="al">Still needed: ${m.slice(0,4).map(esc).join(", ")}${m.length>4?` and ${m.length-4} more`:""}</div>`:""; };
-  const keep=()=>{ jSave(kind,part,s); miss(); };
+  const keep=()=>{ typed=true; jSave(kind,part,s); miss(); };
   const wire=()=>{
     $("#jnote").oninput=e=>{s.note=e.target.value;keep();};
     document.querySelectorAll("[data-ph]").forEach(i=>i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f)return; i.parentNode.firstChild.textContent="Processing…";
@@ -800,11 +812,11 @@ async function job(kind,part){
   const send=async(replace)=>{ const b=$("#jsend"); if(jMissing(kind,part,s,info).length) return;
     const d=Object.assign({date:info.today,nonce:s.nonce,note:s.note||"",seen:s.seen||""},jPayload(kind,part,s,info)); if(replace) d.replace=true;
     b.disabled=true; b.textContent="Sending… keep this page open";
-    try{ await save("hqSubmitPart",kind,part,d); localStorage.removeItem(jKey(kind,part)); Object.keys(JPH).filter(k=>ownPh(kind,part,k)).forEach(k=>{ delete JPH[k]; PDB.del(PPRE+k); }); JINFO=null;
+    try{ await save("hqSubmitPart",kind,part,d); localStorage.removeItem(jKey(kind,part)); Object.keys(JPH).filter(k=>ownPh(kind,part,k)).forEach(k=>{ delete JPH[k]; PDB.del(PPRE+k); }); jDrop();
       toast(JPART[kind][part][0]+" sent. Thank you!"); location.hash="#"+jobHome(part); }
     catch(e){ b.disabled=false; b.textContent="Send"; const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
       if(m){ const c=await ask(`${m[1]||"Someone"} already sent this at ${tm(m[2])} while you were doing it. What should happen?`,"Send mine instead (replace theirs)","Keep theirs, don't send mine");
-        if(c===1) return send(true); localStorage.removeItem(jKey(kind,part)); JINFO=null; location.hash="#"+jobHome(part); return; }
+        if(c===1) return send(true); localStorage.removeItem(jKey(kind,part)); jDrop(); location.hash="#"+jobHome(part); return; }
       if(e.message!=="signin") toast(e.message,true); } };
   draw();
 }
