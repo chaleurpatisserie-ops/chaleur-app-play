@@ -146,7 +146,7 @@ function oldNote(fn,a){ const m=$("#main"); if(!m||$("#oldn")) return; const at=
   const d=document.createElement("div"); d.id="oldn"; d.className="al bad"; d.style.margin="0 0 10px";
   d.innerHTML=T("No signal. These are the numbers saved"+(at?" at "+tm(at):" earlier")+". They may have changed.","Tiada isyarat. Ini nombor yang disimpan tadi.","没有信号。这是之前保存的数字。")+` <button class="ghost" style="min-height:36px;padding:4px 12px;margin-top:6px">${T("Try again","Cuba lagi","再试一次")}</button>`;
   d.querySelector("button").onclick=route; m.prepend(d); }
-const formOpen=()=>/^#job\//.test(location.hash)||!!document.querySelector("#mread,#msend,#cks,#dls,#wvs,#sgw");
+const formOpen=()=>/^#job\//.test(location.hash)||!!document.querySelector("#mread,#msend,#cks,#dls,#wvs,#sgw,#ads");
 addEventListener("offline",()=>toast("No signal. Keep this page open. · Tiada isyarat · 没有信号",true));
 addEventListener("online",()=>{ toast("Signal is back. · Isyarat kembali · 信号恢复"); if(!formOpen()&&!document.querySelector("input:focus")) route(); });
 function speed(){ return; const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
@@ -260,10 +260,61 @@ function today(){
   });
 }
 
+/* Add-on production (Alfred 24 Dec 2026): cakes made after the Made sheet was sent. Server: hqAddOnInfo / hqAddOnAdd / hqAddOnUndo (v23.20).
+   Made goes up at once; cakes for the HQ display also go on the day's HQ line, so the closing count expects them. ADM keeps the new Made numbers
+   on screen until the fast copy catches up (up to 5 minutes). */
+let ADM=null;
+const adMade=(r,date)=>ADM&&ADM.date===date&&Date.now()-ADM.at<600000&&ADM.made[r.id]!=null?ADM.made[r.id]:r.made;
+function adForm(d){
+  const S={info:null,pid:"",qty:1,to:"hq",counted:null,tok:nonce(),busy:false,hold:false,ok:"",err:""}; let saved=false;
+  const w=sheet(`<div id="ads"></div>`), box=w.querySelector("#ads"), q=s=>box.querySelector(s), x=w.querySelector("[data-x]");
+  const done=()=>{ if(S.busy) return; w.remove(); if(saved) prepFresh(d.date); };
+  x.onclick=done; w.onclick=e=>{ if(e.target===w) done(); };
+  const chip=(at,v,on,h)=>`<button type="button" class="${on?"":"ghost"}" ${at}="${esc(v)}" aria-pressed="${on}" style="min-height:44px;padding:6px 14px;font-size:15px">${h}</button>`;
+  const sum=()=>{ const n=+S.info.made[S.pid]||0, k=+S.qty||0; return S.info.madeSent?`${esc(pname(S.pid))}: made ${n} + ${k} = <b>${n+k}</b>`:`${esc(pname(S.pid))}: <b>+${k}</b>, added when the Made numbers are sent.`; };
+  const keep=r=>{ S.info.entries=r.entries; saved=true; jDrop(); if(S.info.madeSent) ADM={date:S.info.date,at:Date.now(),made:{...S.info.made}}; };
+  const draw=()=>{ const I=S.info, top=w.firstElementChild.scrollTop;
+    const head=`<h2>${T("Add-on production","Kek tambahan","加做的蛋糕")}</h2><div class="sub">${T("Only the extra cakes made on top of the prep list.","Hanya kek yang dibuat lebih daripada senarai.","只填备料单以外加做的数量。")}</div>`;
+    if(!I){ box.innerHTML=head+(S.err?`<p class="err">${esc(S.err)}</p><p><button data-again style="width:100%">${T("Try again","Cuba lagi","再试一次")}</button></p>`:`<div class="skel" style="margin-top:12px"></div>`); if(S.err) q("[data-again]").onclick=info; return; }
+    const act=CAT&&CAT.products?CAT.products.filter(p=>p.active!==false):d.rows, on=p=>I.plan[p.id]!=null||+I.made[p.id]>0, main=act.filter(on), rest=act.filter(p=>!on(p));
+    const chips=L=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${L.map(p=>chip("data-p",p.id,S.pid===p.id,esc(p.name)+(+I.made[p.id]?` <span style="opacity:.7">${+I.made[p.id]}</span>`:""))).join("")}</div>`;
+    box.innerHTML=head+`
+      ${I.entries.length?`<h3>${T("Added today","Ditambah hari ini","今天已添加")}</h3>${I.entries.map(e=>`<div class="row"><div class="n"><b>+${e.qty} ${esc(pname(e.productId))}</b><div class="sub">${e.to==="other"?"Outlet or order":"HQ display"} · ${esc(e.by)} ${tm(e.at)}</div></div>${I.counted?"":`<button type="button" class="ghost" data-u="${esc(e.id)}" style="min-height:40px;padding:4px 12px;font-size:14px" ${S.busy?"disabled":""}>${T("Undo","Batal","撤销")}</button>`}</div>`).join("")}`:""}
+      <h3>${T("1. Which cake?","Kek apa?","哪种蛋糕？")}</h3>${chips(main.length?main:act)}
+      ${main.length&&rest.length?`<details ${rest.some(p=>p.id===S.pid)?"open":""}><summary style="cursor:pointer;padding:12px 0 4px;font-weight:600;color:var(--accent)">${T("Another cake","Kek lain","其他蛋糕")}</summary>${chips(rest)}</details>`:""}
+      ${S.pid?`<h3>${T("2. How many more?","Tambah berapa?","加做几个？")}</h3><div class="stp"><button type="button" class="ghost" data-n="-1" aria-label="minus">−</button><input id="adq" type="number" inputmode="numeric" min="1" max="99" aria-label="How many more" value="${esc(S.qty)}" ${S.hold?"readonly":""}><button type="button" class="ghost" data-n="1" aria-label="plus">+</button></div><div class="sub" id="adsum" style="margin-top:6px">${sum()}</div>
+      <h3>${T("3. Where do they go?","Hantar ke mana?","放去哪里？")}</h3><div class="two">${chip("data-to","hq",S.to==="hq",T("HQ display","Paparan HQ","HQ 展示柜"))}${chip("data-to","other",S.to==="other",T("Outlet or order","Kedai / pesanan","门店 / 订单"))}</div>
+      ${S.to==="hq"&&I.counted?`<div class="al">${T("Tonight's display count is already sent. Were these cakes in it?","Sudah dikira malam ini?","今晚盘点有算进去吗？")}</div><div class="two">${chip("data-c","1",S.counted===true,T("Yes, counted","Ya","有"))}${chip("data-c","0",S.counted===false,T("No, made after","Tidak","没有"))}</div>`:""}
+      <p><button id="adsave" style="width:100%" ${S.busy?"disabled":""}>${S.busy?T("Saving…","Menyimpan…","保存中…"):T("Save","Simpan","保存")}</button></p>`:""}
+      <div role="status">${S.err?`<p class="err">${esc(S.err)}</p>`:S.ok?`<p><span class="pill ok">✓ ${esc(S.ok)}</span></p>`:""}</div>`;
+    w.firstElementChild.scrollTop=top;
+    const each=(s,f)=>box.querySelectorAll(s).forEach(b=>b.onclick=()=>{ if(!S.busy&&!S.hold){ S.err=""; f(b.dataset); draw(); } });
+    each("[data-p]",z=>{ if(S.pid!==z.p){ S.pid=z.p; S.qty=1; S.ok=""; } }); each("[data-n]",z=>{ S.qty=Math.max(1,Math.min(99,(+S.qty||0)+ +z.n)); });
+    each("[data-to]",z=>{ S.to=z.to; }); each("[data-c]",z=>{ S.counted=z.c==="1"; });
+    box.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>undo(b.dataset.u));
+    if(q("#adq")) q("#adq").oninput=e=>{ S.qty=e.target.value; q("#adsum").innerHTML=sum(); };
+    if(q("#adsave")) q("#adsave").onclick=go; };
+  /* no answer = the server may have saved it already: keep the same cake and number until Save gets an answer */
+  const fail=e=>{ if(e.message!=="signin") S.err=e.message; };
+  const info=async()=>{ S.err=""; draw(); try{ S.info=await save("hqAddOnInfo"); }catch(e){ if(e.message==="signin"){ w.remove(); return; } S.err=e.message; } draw(); };
+  const go=async()=>{ if(S.busy) return; const n=Number(S.qty);
+    if(!Number.isInteger(n)||n<1||n>99){ S.err="Type how many cakes, 1 to 99."; return draw(); }
+    if(S.to==="hq"&&S.info.counted&&S.counted==null){ S.err="Tap Yes or No first."; return draw(); }
+    let ask1=false; S.busy=true; S.err=S.ok=""; draw();
+    /* the same S.tok goes again after a lost signal, so a second press never saves twice */
+    try{ const r=await save("hqAddOnAdd",{productId:S.pid,qty:n,to:S.to,counted:S.counted,token:S.tok}); if(S.info.madeSent) S.info.made[S.pid]=(+S.info.made[S.pid]||0)+n; keep(r);
+      S.ok=`Saved: +${n} ${pname(S.pid)}`; Object.assign(S,{pid:"",qty:1,to:"hq",counted:null,tok:nonce(),hold:false}); }
+    catch(e){ if(/^COUNTED\|/.test(e.message||"")) S.info.counted=ask1=true; else fail(e); S.hold=!!e.net; if(e.net){ saved=true; S.err="No signal. Press Save again: it will not be saved twice. · Tekan Simpan sekali lagi. · 请再按一次保存，不会重复。"; } }
+    S.busy=false; draw(); if(ask1) q(".al").scrollIntoView({block:"center"}); };
+  const undo=async id=>{ if(S.busy) return; const e=S.info.entries.find(z=>z.id===id); S.busy=true; S.err=S.ok=""; draw();
+    try{ const r=await save("hqAddOnUndo",S.info.date,id); if(S.info.madeSent) S.info.made[e.productId]=Math.max(0,(+S.info.made[e.productId]||0)-e.qty); keep(r); S.ok="Removed"; }catch(z){ fail(z); }
+    S.busy=false; draw(); };
+  info(); }
 function prep(date){
   $("#ttl").textContent="Prep list";
   const a=date?{date}:{};
   load("prep",a,d=>{
+    d.rows.forEach(r=>{ r.made=adMade(r,d.date); });
     /* 16 Dec audit: a list per cake instead of a wide table, numbers explained (Need = from stock + to make), today first in the day strip */
     const tot=k=>d.rows.reduce((s,r)=>s+(+r[k]||0),0), tdy=d.today||new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
     const short=d.rows.filter(r=>r.made!=null&&+r.made<+r.make);
@@ -281,12 +332,14 @@ function prep(date){
         <div class="sub">Need ${r.req??0}${r.stock!=null&&+r.stock?` · ${r.stock} from stock`:""}${where(r)?" · "+where(r):""}</div>${r.why&&!/^[A-Za-z]{2,12}$/.test(r.why)?`<div class="sub" style="color:var(--warn-tx)">${esc(r.why)}</div>`:""}</div>
         ${madeP(r)}<span style="font:700 28px/1 var(--body);font-variant-numeric:lining-nums tabular-nums;min-width:38px;text-align:right;color:${+r.make?"var(--accent)":"var(--line)"}">${r.make??0}</span></div>`).join("")}
       ${d.made?`<p class="sub">Made report sent by ${esc(d.made.by)} at ${tm(d.made.at)}${d.made.src==="typed"?" (typed)":""}</p>`:""}
-      ${canMade?`<p><button id="me" style="width:100%">${d.made?T("Change Made numbers","Tukar jumlah siap","修改完成数量"):T("Enter Made numbers","Masukkan jumlah siap","填写完成数量")}</button></p>`:""}</div>
+      ${canMade?`<p><button id="me" style="width:100%">${d.made?T("Change Made numbers","Tukar jumlah siap","修改完成数量"):T("Enter Made numbers","Masukkan jumlah siap","填写完成数量")}</button></p>`:""}
+      ${d.date===tdy?`<p><button id="adb" class="ghost" style="width:100%">+ ${T("Add-on production","Kek tambahan","加做的蛋糕")}</button></p>`:""}</div>
     ${SHOW.has("beku")?`<div class="card" id="bekuP"><div class="skel"></div></div>`:""}`;
     if(SHOW.has("beku")) bekuCard("bekuP",false);
     
     document.querySelectorAll("#pdays button").forEach(b=>b.onclick=()=>prep(b.dataset.d));
     if($("#me")) $("#me").onclick=()=>madeForm(d);
+    if($("#adb")) $("#adb").onclick=()=>adForm(d);
   });
 }
 /* Made numbers, 2 steps (28 Dec 2026): 1 photo of the filled prep sheet, 2 check the numbers and send. The server refuses Made without the saved
@@ -342,7 +395,7 @@ async function madeForm(d){
   const send=async(replace)=>{ const R=S.res, made={}, notes={}; R.rows.forEach(r=>{ made[r.id]=Math.max(0,parseInt(S.vals[r.id].made,10)||0); const n=String(S.vals[r.id].note||"").trim(); if(n) notes[r.id]=n; });
     const body={date:d.date,nonce:S.nonce,note:S.note.trim(),seen:(d.made&&d.made.id)||"",made,notes,rows:R.rows.map(r=>({id:r.id,toMake:+r.toMake||0})),photo:R.photo||{},src:R.aiError?"typed":"photo"}; if(replace) body.replace=true;
     const b=$("#msend"); b.disabled=true; b.textContent="Sending… keep this page open";
-    try{ await save("hqSubmitPart","opening","prep",body); ["p1","p2"].forEach(k=>PDB.del(PRE+k)); toast("Made numbers saved. Thank you!"); prepFresh(d.date); }
+    try{ await save("hqSubmitPart","opening","prep",body); ["p1","p2"].forEach(k=>PDB.del(PRE+k)); ADM=null; toast("Made numbers saved. Thank you!"); prepFresh(d.date); }
     catch(e){ b.disabled=false; b.innerHTML=T("Send Made numbers","Hantar","提交");
       const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
       if(m){ const c=await ask(`${m[1]||"Someone"} already sent Made numbers. What should happen?`,"Replace them with mine","Keep theirs, don't send mine"); if(c===1) return send(true); return prep(d.date); }
