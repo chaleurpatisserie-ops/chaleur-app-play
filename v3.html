@@ -36,14 +36,14 @@ a.row{color:var(--ink);text-decoration:none}a.row .sub{color:var(--muted)}
 .pill.ok{background:var(--ok-bg);color:var(--ok-tx)}.pill.warn{background:var(--warn-bg);color:var(--warn-tx)}.pill.bad{background:var(--bad-bg);color:var(--bad-tx)}
 .al{padding:10px 12px;border-radius:14px;margin:8px 0;font-size:14px;background:var(--warn-bg);color:#5a3a06}
 .al.bad{background:var(--bad-bg);color:#5e140c}
-.big{font:700 40px/1 var(--display);color:var(--accent);margin:2px 0 4px}
+.big{font:700 40px/1 var(--display);font-variant-numeric:lining-nums;color:var(--accent);margin:2px 0 4px}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 .tile{display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--cline);border-radius:22px;box-shadow:0 4px 0 var(--cline);padding:14px 16px;text-decoration:none;color:var(--ink)}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cline)}
 .tile b{display:block;font:700 24px/1.05 var(--display)}.tile .n{flex:1;min-width:0}
 .go{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
 nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom)}
-nav#nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:70px}
+nav#nav .in{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:70px}
 nav#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#9a8f91;font-size:12px;font-weight:600}
 nav#nav a.on{color:var(--accent)}nav#nav svg{width:27px;height:25px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -52,6 +52,8 @@ th:first-child,td:first-child{text-align:left}
 th{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 button,.btn{font:700 15px var(--body);border:0;border-radius:16px;min-height:50px;padding:0 18px;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--acc-sh);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button .t3,.btn .t3{flex-basis:100%;margin:0;color:inherit;opacity:.8;font-size:11.5px;text-align:center}
+button,.btn{flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px}
 button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--acc-sh)}
 button:disabled{background:var(--line);color:#9a8f91;box-shadow:0 4px 0 var(--cline)}
 .btn.ghost,button.ghost{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
@@ -76,7 +78,7 @@ table.grid7{border-collapse:collapse;width:100%;font-size:13px}table.grid7 th{fo
 </style></head>
 <body>
 <div class="play">PLAYGROUND · NEW APP (v3) · test copy, same data as live</div>
-<header class="hd"><a class="logo" href="#today" aria-label="Home"><svg viewBox="0 0 800 523" aria-hidden="true" focusable="false"><g transform="translate(0,523) scale(0.1,-0.1)" fill="currentColor"><path d="M2260 5159c-180 -12 -420 -57 -615 -114 -577 -169 -1068 -529 -1396 -1025 -52 -77 -179 -298 -179 -310 0 -3 62 -5 137 -5 117 0 147 -4 196 -22 42 -16 59 -19 62 -10 3 7 23 66 45 132 199 586 592 1002 1107 1174 606 202 1172 99 1673 -304 263 -212 512 -516 681 -831 23 -44 46 -83 50 -89 5 -5 9 153 9 358l0 368 -102 103c-336 337 -787 537 -1303 576 -142 11 -207 11 -365 -1zM5723 5053c-3 -10 -12 -34 -20 -53 -15 -37 -169 -444 -358 -945 -62 -165 -152 -403 -200 -530 -201 -531 -195 -513 -195 -577 0 -133 87 -178 227 -118 56 25 128 93 226 215 112 140 174 203 229 231 153 78 248 -54 159 -220 -61 -115 -219 -241 -606 -486 -596 -377 -867 -603 -1047 -875 -153 -231 -203 -396 -196 -656l3 -145 -64 -90c-440 -609 -1262 -830 -1968 -528 -445 190 -881 602 -1162 1097 -33 59 -49 68 -71 42 -19 -23 -109 -72 -186 -101 -59 -23 -85 -27 -181 -28 -70 -1 -113 -5 -113 -11 0 -18 108 -175 189 -274 623 -771 1595 -1100 2543 -860 371 93 716 259 989 475l83 64 40 -78c165 -315 447 -469 826 -449 456 25 819 236 1073 627 274 422 386 995 337 1724 -6 82 -9 151 -7 153 4 4 27 -53 233 -597 67 -179 157 -415 199 -525 135 -354 197 -528 221 -625 95 -378 -31 -572 -398 -610 -55 -5 -109 -10 -119 -10 -12 0 -19 -7 -19 -20 0 -20 7 -20 775 -20 688 0 775 2 775 15 0 18 -39 35 -78 35 -46 0 -150 57 -212 116 -79 76 -138 167 -225 347 -86 181 -106 231 -280 692 -48 127 -148 390 -222 585 -74 195 -179 472 -233 615 -54 143 -142 375 -195 515 -53 140 -102 271 -110 290 -8 19 -57 150 -110 290 -53 140 -109 289 -125 330 -16 41 -72 190 -125 330 -53 140 -102 271 -110 290 -8 19 -39 102 -70 184 -31 82 -60 157 -66 168 -12 23 -48 24 -56 1zm-49 -803c53 -140 103 -271 111 -290 8 -19 75 -197 150 -395 75 -198 147 -387 160 -420 59 -151 85 -248 117 -430 34 -199 34 -819 0 -1005 -132 -715 -444 -1168 -898 -1301 -122 -36 -366 -34 -479 4 -232 77 -392 250 -466 502 -37 124 -34 408 5 550 99 363 333 626 896 1010 299 203 480 361 547 475 129 221 42 444 -150 386 -69 -21 -143 -81 -243 -198 -227 -266 -320 -329 -398 -267 -52 41 -42 86 112 494 27 72 133 355 236 630 189 502 195 519 201 513 2 -2 47 -118 99 -258zM298 3456c-31 -12 -60 -25 -64 -29 -12 -12 -21 -8 -27 11 -6 25 -41 33 -66 15 -27 -18 -27 -37 -1 -21 17 11 25 10 49 -3 27 -16 111 -12 141 6 9 5 35 47 28 44 -2 -1 -29 -11 -60 -23zM100 3341c0 -13 18 -17 127 -32 83 -11 117 -9 101 6 -6 6 -173 35 -205 35 -13 0 -23 -4 -23 -9zM80 3180c0 -12 17 -12 45 0 17 7 15 9 -12 9 -18 1 -33 -3 -33 -9zM281 3052c-22 -24 -26 -25 -117 -18 -76 5 -94 4 -94 -7 0 -10 23 -16 86 -21 94 -7 121 2 144 45 16 29 9 29 -19 1zM280 2855c7 -9 15 -13 17 -11 7 7 -7 26 -19 26 -6 0 -6 -6 2 -15zM177 2823c-4 -3 -7 -13 -7 -22 1 -13 3 -13 11 2 11 19 8 33 -4 20zM60 2750c0 -6 33 -10 78 -10 42 0 94 -3 115 -6 30 -5 37 -4 37 10 0 14 -15 16 -115 16 -70 0 -115 -4 -115 -10zM163 2493c-77 -3 -93 -6 -93 -20 0 -14 10 -15 77 -9 42 3 93 6 115 6 27 0 38 4 38 15 0 10 -8 14 -22 13 -13 -1 -65 -4 -115 -5zM221 2291c-57 -36 -99 -67 -92 -69 6 -2 48 19 94 47 45 28 90 51 100 51 18 0 21 8 9 25 -4 7 -46 -13 -111 -54zM345 2218c-10 -24 -40 -29 -80 -14 -11 5 -5 -2 13 -14 42 -28 82 -16 82 25 0 31 -3 31 -15 3zM223 2008c-71 -14 -103 -24 -103 -34 0 -9 8 -12 28 -8 158 31 196 41 200 52 5 15 2 15 -125 -10zM242 1878c-74 -15 -101 -23 -93 -31 14 -14 213 23 219 41 5 15 2 15 -126 -10zM210 1685c-6 -8 -10 -21 -8 -29 2 -11 8 -7 20 14 18 31 10 41 -12 15zM422 1652c-5 -69 -116 -132 -172 -97 -8 5 -11 4 -6 -3 3 -6 22 -16 41 -22 67 -22 151 43 142 111 -2 19 -4 24 -5 11z"/></g></svg></a><div class="tt"><h1 id="ttl">Chaleur Atelier</h1><div class="who" id="who"></div></div></header>
+<header class="hd"><a class="logo" href="#prep" aria-label="Home"><svg viewBox="0 0 800 523" aria-hidden="true" focusable="false"><g transform="translate(0,523) scale(0.1,-0.1)" fill="currentColor"><path d="M2260 5159c-180 -12 -420 -57 -615 -114 -577 -169 -1068 -529 -1396 -1025 -52 -77 -179 -298 -179 -310 0 -3 62 -5 137 -5 117 0 147 -4 196 -22 42 -16 59 -19 62 -10 3 7 23 66 45 132 199 586 592 1002 1107 1174 606 202 1172 99 1673 -304 263 -212 512 -516 681 -831 23 -44 46 -83 50 -89 5 -5 9 153 9 358l0 368 -102 103c-336 337 -787 537 -1303 576 -142 11 -207 11 -365 -1zM5723 5053c-3 -10 -12 -34 -20 -53 -15 -37 -169 -444 -358 -945 -62 -165 -152 -403 -200 -530 -201 -531 -195 -513 -195 -577 0 -133 87 -178 227 -118 56 25 128 93 226 215 112 140 174 203 229 231 153 78 248 -54 159 -220 -61 -115 -219 -241 -606 -486 -596 -377 -867 -603 -1047 -875 -153 -231 -203 -396 -196 -656l3 -145 -64 -90c-440 -609 -1262 -830 -1968 -528 -445 190 -881 602 -1162 1097 -33 59 -49 68 -71 42 -19 -23 -109 -72 -186 -101 -59 -23 -85 -27 -181 -28 -70 -1 -113 -5 -113 -11 0 -18 108 -175 189 -274 623 -771 1595 -1100 2543 -860 371 93 716 259 989 475l83 64 40 -78c165 -315 447 -469 826 -449 456 25 819 236 1073 627 274 422 386 995 337 1724 -6 82 -9 151 -7 153 4 4 27 -53 233 -597 67 -179 157 -415 199 -525 135 -354 197 -528 221 -625 95 -378 -31 -572 -398 -610 -55 -5 -109 -10 -119 -10 -12 0 -19 -7 -19 -20 0 -20 7 -20 775 -20 688 0 775 2 775 15 0 18 -39 35 -78 35 -46 0 -150 57 -212 116 -79 76 -138 167 -225 347 -86 181 -106 231 -280 692 -48 127 -148 390 -222 585 -74 195 -179 472 -233 615 -54 143 -142 375 -195 515 -53 140 -102 271 -110 290 -8 19 -57 150 -110 290 -53 140 -109 289 -125 330 -16 41 -72 190 -125 330 -53 140 -102 271 -110 290 -8 19 -39 102 -70 184 -31 82 -60 157 -66 168 -12 23 -48 24 -56 1zm-49 -803c53 -140 103 -271 111 -290 8 -19 75 -197 150 -395 75 -198 147 -387 160 -420 59 -151 85 -248 117 -430 34 -199 34 -819 0 -1005 -132 -715 -444 -1168 -898 -1301 -122 -36 -366 -34 -479 4 -232 77 -392 250 -466 502 -37 124 -34 408 5 550 99 363 333 626 896 1010 299 203 480 361 547 475 129 221 42 444 -150 386 -69 -21 -143 -81 -243 -198 -227 -266 -320 -329 -398 -267 -52 41 -42 86 112 494 27 72 133 355 236 630 189 502 195 519 201 513 2 -2 47 -118 99 -258zM298 3456c-31 -12 -60 -25 -64 -29 -12 -12 -21 -8 -27 11 -6 25 -41 33 -66 15 -27 -18 -27 -37 -1 -21 17 11 25 10 49 -3 27 -16 111 -12 141 6 9 5 35 47 28 44 -2 -1 -29 -11 -60 -23zM100 3341c0 -13 18 -17 127 -32 83 -11 117 -9 101 6 -6 6 -173 35 -205 35 -13 0 -23 -4 -23 -9zM80 3180c0 -12 17 -12 45 0 17 7 15 9 -12 9 -18 1 -33 -3 -33 -9zM281 3052c-22 -24 -26 -25 -117 -18 -76 5 -94 4 -94 -7 0 -10 23 -16 86 -21 94 -7 121 2 144 45 16 29 9 29 -19 1zM280 2855c7 -9 15 -13 17 -11 7 7 -7 26 -19 26 -6 0 -6 -6 2 -15zM177 2823c-4 -3 -7 -13 -7 -22 1 -13 3 -13 11 2 11 19 8 33 -4 20zM60 2750c0 -6 33 -10 78 -10 42 0 94 -3 115 -6 30 -5 37 -4 37 10 0 14 -15 16 -115 16 -70 0 -115 -4 -115 -10zM163 2493c-77 -3 -93 -6 -93 -20 0 -14 10 -15 77 -9 42 3 93 6 115 6 27 0 38 4 38 15 0 10 -8 14 -22 13 -13 -1 -65 -4 -115 -5zM221 2291c-57 -36 -99 -67 -92 -69 6 -2 48 19 94 47 45 28 90 51 100 51 18 0 21 8 9 25 -4 7 -46 -13 -111 -54zM345 2218c-10 -24 -40 -29 -80 -14 -11 5 -5 -2 13 -14 42 -28 82 -16 82 25 0 31 -3 31 -15 3zM223 2008c-71 -14 -103 -24 -103 -34 0 -9 8 -12 28 -8 158 31 196 41 200 52 5 15 2 15 -125 -10zM242 1878c-74 -15 -101 -23 -93 -31 14 -14 213 23 219 41 5 15 2 15 -126 -10zM210 1685c-6 -8 -10 -21 -8 -29 2 -11 8 -7 20 14 18 31 10 41 -12 15zM422 1652c-5 -69 -116 -132 -172 -97 -8 5 -11 4 -6 -3 3 -6 22 -16 41 -22 67 -22 151 43 142 111 -2 19 -4 24 -5 11z"/></g></svg></a><div class="tt"><h1 id="ttl">Chaleur Atelier</h1><div class="who" id="who"></div></div><button id="acct" class="ghost" type="button" hidden aria-label="Account and sign out" style="min-height:40px;width:40px;padding:0;border-radius:50%;flex:none"></button></header>
 <main id="main"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
 <nav id="nav"></nav>
 <script>
@@ -88,7 +90,7 @@ const K="chaleur.s", KT="ca3.ticket", KC="ca3.cache.";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const T=(en,ms,zh)=>`${esc(en)}<span class="t3">${esc(ms)} · ${esc(zh)}</span>`;
-const DOT={RED:"#d92d20",ORANGE:"#f79009",YELLOW:"#fdb022",GREEN:"#32d583",BLUE:"#2e90fa",PURPLE:"#7a5af8",BLACK:"#1d1d1d",PINK:"#ee46bc",WHITE:"#fff",BROWN:"#7a4926"};
+const DOT={RED:"#d63333",ORANGE:"#f08a24",YELLOW:"#f2c53d",GREEN:"#3c9a52",BLUE:"#2f6fd0",PURPLE:"#8b4fc6",BLACK:"#1e1e1e",PINK:"#ee46bc",WHITE:"#fff",BROWN:"#7a4926"};
 const dot=c=>`<span class="dot" style="background:${DOT[String(c||"").toUpperCase()]||"#ccc"}"></span>`;
 const fmtD=iso=>{try{return new Date(iso+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}catch(e){return iso}};
 const tm=s=>{try{return new Date(s).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kuala_Lumpur"});}catch(e){return ""}};
@@ -125,7 +127,7 @@ async function load(fn,a,draw){
     if(/sign in again/i.test(e.message||"")){ try{localStorage.removeItem(K);sessionStorage.removeItem(K);localStorage.removeItem(KT);}catch(x){} return signin("Your saved sign-in has expired. Please sign in once more."); }
     if(!c)$("#main").innerHTML=`<div class="card err">${esc(e.message)}</div>`; }
 }
-function speed(){const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
+function speed(){ return; const m=$("#main"); if(m&&lastMs){const p=document.createElement("div");p.className="speed";p.textContent=`Loaded in ${(lastMs/1000).toFixed(2)} s`; m.appendChild(p);}}
 
 let CAT=null, ME=null;
 /* ---------- saving (phase 3): the same Apps Script save functions the current app uses, so the rules stay the same ---------- */
@@ -176,6 +178,8 @@ const NI={
   prep:`<svg viewBox="0 0 28 26" aria-hidden="true"><circle cx="14" cy="3" r="2.5" fill="currentColor"/><path d="M6 10h16v5H6z" fill="currentColor" opacity=".55"/><path d="M4 15h20v9H4z" fill="currentColor"/></svg>`,
   delivery:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M2 6h14v13H2z" fill="currentColor"/><path d="M16 10h5l4 4.5V19h-9z" fill="currentColor" opacity=".6"/><circle cx="7" cy="21" r="3" fill="currentColor" stroke="#fff" stroke-width="1.5"/><circle cx="20.5" cy="21" r="3" fill="currentColor" stroke="#fff" stroke-width="1.5"/></svg>`,
   outlets:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 4h22l2 7H1z" fill="currentColor" opacity=".6"/><path d="M4 11h20v13H4z" fill="currentColor"/><path d="M11 15h6v9h-6z" fill="#fff" opacity=".85"/></svg>`,
+  hq:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M6 2h16v22H6z" fill="currentColor" opacity=".6"/><path d="M6 10h16" stroke="#fff" stroke-width="2"/><path d="M10 5v3M10 13v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  bills:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M6 2h16v22l-4-2.5-4 2.5-4-2.5L6 24z" fill="currentColor" opacity=".7"/><path d="M10 8h8M10 13h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   more:`<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M4 6h20M4 13h20M4 20h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`};
 /* section icons: the same pictures as the current app */
 const SI={
@@ -188,8 +192,13 @@ const SI={
   alert:["#fbecd2",`<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4 27 25H3z" fill="#f2c230" stroke="#a0620a" stroke-width="2" stroke-linejoin="round"/><path d="M15 12v6" stroke="#5a3a06" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="21.5" r="1.6" fill="#5a3a06"/></svg>`]};
 const ico=k=>`<span class="ico" style="background:${SI[k][0]}">${SI[k][1]}</span>`;
 const sec=(k,en,ms,zh,right)=>`<div class="sechd">${ico(k)}<h2>${T(en,ms,zh)}</h2>${right||""}</div>`;
-const TABS=[{id:"today",en:"Today"},{id:"prep",en:"Prep"},{id:"delivery",en:"Delivery"},{id:"outlets",en:"Outlets"},{id:"more",en:"More"}];
-function navDraw(cur){ $("#nav").innerHTML=`<div class="in">${TABS.map(t=>`<a href="#${t.id}" class="${t.id===cur?"on":""}" ${t.id===cur?'aria-current="page"':""}>${NI[t.id]}<span>${t.en}</span></a>`).join("")}</div>`; }
+/* 28 Dec 2026 (Alfred): minimal app for now. Only these screens show; Today, More, recipes, calendar, MEP lists, BEKU and special tasks are hidden, not deleted.
+   To bring one back, add its id to SHOW (and a tab in TABS if it needs one). */
+const SHOW=new Set(["prep","delivery","hq","job","outlets","bills"]);
+const SHOWJOB=new Set(["opening/eq","opening/display","opening/deliveries","closing/eq","closing/count"]);
+const TABS=[{id:"prep",en:"Prep"},{id:"delivery",en:"Delivery"},{id:"hq",en:"HQ"},{id:"outlets",en:"Outlets"},{id:"bills",en:"Bills",office:true}];
+const jobHome=part=>part==="deliveries"?"delivery":"hq";
+function navDraw(cur){ $("#nav").innerHTML=`<div class="in">${TABS.filter(t=>!t.office||(ME&&ME.office)).map(t=>`<a href="#${t.id}" class="${t.id===cur?"on":""}" ${t.id===cur?'aria-current="page"':""}>${NI[t.id]}<span>${t.en}</span></a>`).join("")}</div>`; }
 const hi=()=>{const h=+new Date().toLocaleString("en-GB",{hour:"numeric",hour12:false,timeZone:"Asia/Kuala_Lumpur"});return h<12?"Morning":h<18?"Afternoon":"Evening";};
 const first=n=>{n=String(n||"").split(" ")[0];return n.charAt(0)+n.slice(1).toLowerCase();};
 function whoLine(){ const s=session()||{}; const d=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Kuala_Lumpur"}); return d+(s.label||s.role?" · "+(s.label||s.role):""); }
@@ -198,19 +207,22 @@ function today(){
   const s0=session()||{}; $("#ttl").textContent=`${hi()}, ${first(s0.name)||"there"}`; $("#who").textContent=whoLine();
   load("home",{},d=>{
     ME=d.me; $("#ttl").textContent=`${hi()}, ${first(d.me.name)}`;
-    const sevs=d.alerts.filter(a=>a.sev==="bad"), warns=d.alerts.filter(a=>a.sev!=="bad");
+    /* 16 Dec audit: only what someone must know or do. AI guesses and the supervisor queue (Rules v2 #13) are left out; plain info goes in a fold. */
+    const noise=a=>/(^|:\s)AI:|waiting for a supervisor/i.test(a.text||"");
+    const kept=d.alerts.filter(a=>!noise(a)), sevs=kept.filter(a=>a.sev==="bad"), warns=kept.filter(a=>a.sev==="warn"), infos=kept.filter(a=>a.sev!=="bad"&&a.sev!=="warn");
     const pct=d.prep.total?Math.min(100,Math.round(d.prep.made/d.prep.total*100)):0;
     $("#main").innerHTML=`
     <a class="tile" href="#prep" style="margin-bottom:14px">${ico("kitchen")}<div class="n"><b>${T("Prep list","Senarai prep","备料清单")}</b>
       <div class="sub" style="margin-top:4px">${d.prep.made} of ${d.prep.total} made · ${d.prep.cakes} cakes · ${d.prep.locked?"locked "+tm(d.prep.at):"not locked yet"}</div>
       <div style="height:8px;border-radius:4px;background:var(--seg);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--gold)"></i></div></div><span class="go">›</span></a>
-    ${sevs.length||warns.length?(()=>{ const all=[...sevs.map(a=>[1,a]),...warns.map(a=>[0,a])], top=all.slice(0,3), rest=all.slice(3), one=([b,a])=>`<div class="al ${b?"bad":""}">${esc(a.text)}</div>`;
-      return `<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项",`<span class="pill ${sevs.length?"bad":"warn"}">${all.length}</span>`)}${top.map(one).join("")}
-      ${rest.length?`<details><summary style="cursor:pointer;padding:8px 0;font-weight:600;color:var(--accent)">Show ${rest.length} more</summary>${rest.map(one).join("")}</details>`:""}</div>`; })():""}
+    ${sevs.length||warns.length||infos.length?(()=>{ const all=[...sevs.map(a=>[1,a]),...warns.map(a=>[0,a])], top=all.slice(0,3), rest=all.slice(3), one=([b,a])=>`<div class="al ${b?"bad":""}">${esc(a.text)}</div>`;
+      return `<div class="card">${sec("alert","Needs doing","Perlu dibuat","待办事项",(all.length?`<span class="pill ${sevs.length?"bad":"warn"}">${all.length}</span>`:`<span class="pill ok">0</span>`))}${top.map(one).join("")}
+      ${rest.length?`<details><summary style="cursor:pointer;padding:8px 0;font-weight:600;color:var(--accent)">${T("Show "+rest.length+" more","Lagi "+rest.length,"还有 "+rest.length+" 项")}</summary>${rest.map(one).join("")}</details>`:""}
+      ${infos.length?`<details><summary style="cursor:pointer;padding:8px 0;font-weight:600;color:var(--muted)">${T("For information ("+infos.length+")","Untuk makluman","仅供参考")}</summary>${infos.map(a=>`<div class="sub" style="padding:6px 0;border-top:1px solid var(--cline)">${esc(a.text)}</div>`).join("")}</details>`:""}</div>`; })():""}
     ${d.jobs?(()=>{ const J=d.jobs, chk=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--ok)"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
         todo=`<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--line)" stroke-width="2"/></svg>`,
         MS={eq:["Peti sejuk & beku","冰箱与冷冻柜"],display:["Kiraan paparan HQ","HQ 展示柜盘点"],count:["Kiraan paparan HQ","HQ 展示柜盘点"],prep:["Helaian prep (siap)","备料单（已做）"],deliveries:["Hantaran kedai","门店送货"],lists:["Senarai mise en place","备料清单"]},
-        row=(k,p)=>`<a class="row" href="${p.id==="prep"&&k==="opening"?"#prep":"#job/"+k+"/"+p.id}">${p.done?chk:todo}<div class="n">${T(p.name,(MS[p.id]||[""])[0],(MS[p.id]||["",""])[1])}</div>${p.done?`<span class="sub">${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="go" style="width:30px;height:30px;font-size:18px">›</span>`}</a>`,
+        row=(k,p0)=>{ const p=k==="opening"&&p0.id==="display"?{...p0,name:"HQ display check"}:p0; return `<a class="row" href="${p.id==="prep"&&k==="opening"?"#prep":"#job/"+k+"/"+p.id}">${p.done?chk:todo}<div class="n">${T(p.name,(MS[p.id]||[""])[0],(MS[p.id]||["",""])[1])}</div>${p.done?`<span class="sub">${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="go" style="width:30px;height:30px;font-size:18px">›</span>`}</a>`; },
         n=x=>x.filter(p=>p.done).length;
       return `<div class="card">${sec("kitchen","Team jobs today","Tugas pasukan","今日团队任务")}
         <h3>Opening · by ${J.openBy} <span class="pill ${n(J.opening)===J.opening.length?"ok":""}" style="margin-left:6px">${n(J.opening)}/${J.opening.length}</span></h3>${J.opening.map(p=>row("opening",p)).join("")}
@@ -220,8 +232,8 @@ function today(){
     <div class="card" id="bekuT"><div class="skel"></div></div>
     ${d.me.office?"":`<div class="card">${sec("outlets","Last night's closing","Laporan tutup semalam","昨晚打烊报告")}
       ${d.closing.map(c=>`<div class="row"><div class="n"><b>${esc(c.name)}</b><div class="sub">${fmtD(c.date)}${c.sent&&c.by?" · "+esc(c.by):""}</div></div>${c.sent?`<span class="pill ok">Sent ${tm(c.at)}</span>`:`<span class="pill warn">Not sent</span>`}</div>`).join("")}
-      <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">See the counts</a></p></div>`}
-    <div class="sub" style="text-align:center">Updated ${tm(d.synced)} · refreshes every 5 min</div>`;
+      <p style="margin:10px 0 0"><a class="btn ghost" href="#outlets" style="width:100%">${T("See the counts","Lihat kiraan","查看盘点")}</a></p></div>`}
+    <div class="sub" style="text-align:center">Updated ${tm(d.synced)} · refreshes when you reopen the app</div>`;
     bekuCard("bekuT",true); if(d.me.office) needCard("needT");
   });
 }
@@ -230,59 +242,125 @@ function prep(date){
   $("#ttl").textContent="Prep list";
   const a=date?{date}:{};
   load("prep",a,d=>{
-    const tot=k=>d.rows.reduce((s,r)=>s+(+r[k]||0),0);
+    /* 16 Dec audit: a list per cake instead of a wide table, numbers explained (Need = from stock + to make), today first in the day strip */
+    const tot=k=>d.rows.reduce((s,r)=>s+(+r[k]||0),0), tdy=d.today||new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
+    const short=d.rows.filter(r=>r.made!=null&&+r.made<+r.make);
+    const where=r=>d.cols.map(c=>+r.place[c.pid]?`${esc(c.code)} ${r.place[c.pid]}`:"").filter(Boolean).concat(+r.orders?[`Orders ${r.orders}`]:[]).join(" · ");
+    const canMade=d.date===tdy||d.date===addDay(tdy,-1); /* the server takes Made for today or yesterday only */
+    const madeP=r=>r.made==null||(!+r.make&&!+r.made)?"":+r.made<+r.make?`<span class="pill bad">Made ${r.made}</span>`:`<span class="pill ok">Made ${r.made}</span>`;
     $("#main").innerHTML=`
-    <div class="seg">${d.days.slice(-7).map(x=>`<button class="${x===d.date?"on":""}" data-d="${x}">${fmtD(x)}</button>`).join("")}</div>
+    <div class="seg" id="pdays">${d.days.slice(-7).reverse().map(x=>`<button class="${x===d.date?"on":""}" data-d="${x}">${x===tdy?"Today":fmtD(x)}</button>`).join("")}</div>
     <div class="card">${sec("kitchen","Prep list · "+fmtD(d.date),"Senarai prep","备料清单")}
-      <div class="sub">${d.locked?"Locked by "+esc(d.by)+" at "+tm(d.at):"Not locked yet"}</div>
-      <table><tr><th>Cake</th><th>Need</th><th>Make</th><th>Made</th>${d.cols.map(c=>`<th>${esc(c.code)}</th>`).join("")}</tr>
-      ${d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.req??""}</td><td><b>${r.make??""}</b></td><td>${r.made==null?"":(+r.made<+r.make?`<span style="color:var(--bad)">${r.made}</span>`:r.made)}</td>${d.cols.map(c=>`<td>${r.place[c.pid]??""}</td>`).join("")}</tr>`).join("")}
-      <tr><th>Total</th><th>${tot("req")}</th><th>${tot("make")}</th><th>${tot("made")}</th>${d.cols.map(c=>`<th>${d.rows.reduce((s,r)=>s+(+r.place[c.pid]||0),0)}</th>`).join("")}</tr></table>
+      <div class="sub">${d.locked?"Locked by "+esc(d.by)+" at "+tm(d.at):"Not locked yet"} · ${tot("make")} to make · ${d.rows.length} cakes</div>
+      ${short.length?`<div class="al bad">${T("Made less than planned: "+short.map(r=>r.name+" "+r.made+"/"+r.make).join(", "),"Dibuat kurang daripada rancangan","做的比计划少")}</div>`:""}
+      <div class="sub" style="margin:8px 0 2px">${T("Big number = to make today. Need = all places together; the rest comes from yesterday's stock.","Nombor besar = perlu dibuat hari ini","大数字 = 今天要做的数量")}</div>
+      ${d.rows.map(r=>`<div class="row"><div class="n"><b>${esc(r.name)}</b>
+        <div class="sub">Need ${r.req??0}${r.stock!=null&&+r.stock?` · ${r.stock} from stock`:""}${where(r)?" · "+where(r):""}</div>${r.why&&!/^[A-Za-z]{2,12}$/.test(r.why)?`<div class="sub" style="color:var(--warn-tx)">${esc(r.why)}</div>`:""}</div>
+        ${madeP(r)}<span style="font:700 28px/1 var(--body);font-variant-numeric:lining-nums tabular-nums;min-width:38px;text-align:right;color:${+r.make?"var(--accent)":"var(--line)"}">${r.make??0}</span></div>`).join("")}
       ${d.made?`<p class="sub">Made report sent by ${esc(d.made.by)} at ${tm(d.made.at)}${d.made.src==="typed"?" (typed)":""}</p>`:""}
-      <p><button id="me">${d.made?"Change Made numbers":"Enter Made numbers"}</button></p></div>
-    <div class="card" id="bekuP"><div class="skel"></div></div>`;
-    bekuCard("bekuP",false);
-    document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>prep(b.dataset.d));
-    $("#me").onclick=()=>madeForm(d);
+      ${canMade?`<p><button id="me" style="width:100%">${d.made?T("Change Made numbers","Tukar jumlah siap","修改完成数量"):T("Enter Made numbers","Masukkan jumlah siap","填写完成数量")}</button></p>`:""}</div>
+    ${SHOW.has("beku")?`<div class="card" id="bekuP"><div class="skel"></div></div>`:""}`;
+    if(SHOW.has("beku")) bekuCard("bekuP",false);
+    
+    document.querySelectorAll("#pdays button").forEach(b=>b.onclick=()=>prep(b.dataset.d));
+    if($("#me")) $("#me").onclick=()=>madeForm(d);
   });
 }
-function madeForm(d){
-  const v=id=>{const m=d.made&&d.made.vals; if(m&&m[id]!=null)return m[id]; const r=d.rows.find(x=>x.id===id); return r&&r.made!=null?r.made:"";};
-  $("#main").innerHTML=`<div class="card"><h2>${T("Made today · "+fmtD(d.date),"Siap dibuat hari ini","今天做好的数量")}</h2>
-    <div class="sub">${T("Leave blank if none were made (counts as 0).","Biarkan kosong jika tiada (dikira 0).","没做就留空（算 0）。")}</div>
-    ${d.rows.map(r=>`<div class="row"><div class="n"><b>${esc(r.name)}</b><div class="sub">To make ${r.make??0}</div></div>
-      <input data-id="${esc(r.id)}" type="number" inputmode="numeric" min="0" style="width:84px;margin:0;text-align:right" value="${esc(v(r.id))}"></div>`).join("")}
-    <label>${T("Note (optional)","Nota","备注")}<input id="mnote" type="text"></label>
-    <p><button id="msend" style="width:100%">${T("Send Made numbers","Hantar","提交")}</button></p>
-    <p><button id="mback" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
-  $("#mback").onclick=()=>prep(d.date);
-  const send=async(replace)=>{
-    const made={}; document.querySelectorAll("input[data-id]").forEach(i=>{made[i.dataset.id]=+i.value||0;});
-    const body={date:d.date,nonce:nonce(),note:$("#mnote").value.trim(),seen:(d.made&&d.made.id)||"",made,notes:(d.made&&d.made.notes)||{},
-      rows:d.rows.map(r=>({id:r.id,toMake:+r.make||0})),photo:{},src:"typed"}; if(replace) body.replace=true;
-    const b=$("#msend"); b.disabled=true; b.textContent="Sending…";
-    try{ await save("hqSubmitPart","opening","prep",body); toast("Made numbers saved."); prepFresh(d.date); }
-    catch(e){ b.disabled=false; b.textContent="Send Made numbers";
+/* Made numbers, 2 steps (28 Dec 2026): 1 photo of the filled prep sheet, 2 check the numbers and send. The server refuses Made without the saved
+   photo, so the form reads the sheet first (prepSheetRead, the same reader as kitchen.html). If the AI can't read it, the numbers are typed; the photo still counts. */
+const WHYS=[["Not enough ingredients","Bahan tak cukup","材料不够"],["Not enough time","Tak cukup masa","时间不够"]];
+async function madeForm(d){
+  const PRE="made."+d.date+"|", PH=await PDB.load(PRE), S={res:null,vals:{},note:"",nonce:nonce(),busy:false};
+  /* the printed sheet's own rows are what the server checks; the list on screen is the fallback */
+  const sheetP=save("hqInfo",d.date).then(i=>(i.prep&&i.prep.sheet&&i.prep.sheet.rows)||null).catch(()=>null);
+  const imgs=()=>[PH.p1,PH.p2].filter(Boolean);
+  const box=(k,t3)=>`<div class="phx ${PH[k]?"on":""}"><div class="n"><b>${PH[k]?"✓ ":""}${t3}</b></div>${PH[k]?`<img src="${PH[k]}" alt="">`:""}<label class="btn ${PH[k]?"ghost":""} phb">${PH[k]?T("Retake","Ambil semula","重拍"):T("Take photo","Ambil gambar","拍照")}<input type="file" accept="image/*" data-mp="${k}" hidden></label></div>`;
+  const step1=()=>{ $("#main").innerHTML=`<div class="card"><h2>${T("Made · "+fmtD(d.date),"Jumlah siap","完成数量")}</h2>
+      <div class="sub">${T("Step 1 of 2. Write MADE on the printed prep sheet for every cake (0 if none). Then take a photo of the whole sheet.","Langkah 1/2. Tulis jumlah siap pada helaian, kemudian ambil gambar.","第 1 步（共 2 步）：在备料单上写完成数量，然后拍整张单。")}</div>
+      ${d.made?`<div class="al" style="margin-top:10px">${esc(d.made.by)} already sent this at ${tm(d.made.at)}. Sending again replaces it.</div>`:""}
+      ${box("p1",T("Filled prep sheet","Helaian prep","备料单"))}${PH.p1?box("p2",T("Page 2, only if there is one","Muka 2, jika ada","第 2 页（如有）")):""}
+      <p><button id="mread" style="width:100%" ${PH.p1&&!S.busy?"":"disabled"}>${S.busy?T("Reading the sheet… keep this page open","Sedang membaca…","正在读取…"):T("Next: check the numbers","Seterusnya: semak nombor","下一步：核对数量")}</button></p>
+      <p><button id="mback" class="ghost" style="width:100%">${T("Cancel","Batal","取消")}</button></p></div>`;
+    $("#mback").onclick=()=>prep(d.date);
+    document.querySelectorAll("[data-mp]").forEach(i=>i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f)return;
+      try{ PH[i.dataset.mp]=await shrinkImg(f,1600); PDB.put(PRE+i.dataset.mp,PH[i.dataset.mp]); S.res=null; }catch(e){ toast("That photo could not be read. Try again.",true); } step1(); });
+    $("#mread").onclick=read; };
+  const read=async()=>{ if(S.res){ step2(); window.scrollTo(0,0); return; } S.busy=true; step1(); const here=location.hash;
+    try{ const sh=await sheetP, rows=(sh&&sh.length?sh:d.rows.map(r=>({id:r.id,name:r.name,toMake:+r.make||0}))).map(r=>({id:r.id,name:r.name,toMake:r.toMake}));
+      const res=await save("prepSheetRead",d.date,imgs(),rows); S.res=res; S.vals={};
+      const mv=(d.made&&d.made.vals)||{};
+      (res.rows||[]).forEach(r=>{ S.vals[r.id]={made:r.made!=null?String(r.made):res.aiError&&mv[r.id]!=null?String(mv[r.id]):"",note:r.note||""}; });
+      S.busy=false; if(location.hash!==here||!$("#mread")) return; step2(); window.scrollTo(0,0); }
+    catch(e){ S.busy=false; if(e.message!=="signin"&&$("#mread")){ step1(); toast(e.message,true); } } };
+  const short=r=>+r.toMake>0&&(+S.vals[r.id].made||0)<+r.toMake;
+  const step2=()=>{ const R=S.res;
+    $("#main").innerHTML=`<div class="card"><h2>${T("Check the numbers","Semak nombor","核对数量")}</h2>
+      ${R.aiError?`<div class="al bad">${T("The sheet could not be read, so type the Made numbers. The photo is saved.","Helaian tidak dapat dibaca. Sila taip jumlah siap.","无法读取，请手动输入数量。")}</div>`:`<div class="sub">${T("Step 2 of 2. Read from your photo. Fix any number that is wrong. Blank = 0.","Langkah 2/2. Betulkan nombor yang salah. Kosong = 0.","第 2 步（共 2 步）：改正错误的数量。留空 = 0。")}</div>`}
+      ${R.printedDate&&R.printedDate!==d.date?`<div class="al bad">${T("This sheet looks like it is for "+fmtD(R.printedDate)+", not "+fmtD(d.date)+". Check the photo.","Tarikh helaian nampak salah","备料单日期可能不对")}</div>`:""}
+      ${(R.unclear||[]).length?`<div class="al">Could not read: ${R.unclear.map(esc).join(" · ")}</div>`:""}
+      ${(R.extra||[]).length?`<div class="al">Also written on the sheet: ${R.extra.map(x=>esc(x.name)+" "+esc(x.made)).join(", ")}. Tell the office if this is right.</div>`:""}
+      ${R.rows.length?"":`<div class="al bad">No cakes were found on the photo. Go back and take a clearer photo of the whole sheet.</div>`}
+      ${R.rows.map(r=>`<div class="cnt" data-mrow="${esc(r.id)}"><div class="row" style="border:0;padding:0"><div class="n"><b>${esc(r.name)}</b><div class="sub">To make ${r.toMake}</div></div>
+        <input data-mv="${esc(r.id)}" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Made ${esc(r.name)}" style="width:84px;margin:0;text-align:right" value="${esc(S.vals[r.id].made)}"></div><div data-mw="${esc(r.id)}"></div></div>`).join("")}
+      <label style="display:block;margin-top:12px">${T("Note (optional)","Nota","备注")}<input id="mnote" type="text" value="${esc(S.note)}"></label>
+      <p><button id="msend" style="width:100%" ${R.rows.length?"":"disabled"}>${T("Send Made numbers","Hantar","提交")}</button></p>
+      <p><button id="mre" class="ghost" style="width:100%">${T("Back to the photo","Kembali ke gambar","返回照片")}</button></p></div>`;
+    R.rows.forEach(why);
+    document.querySelectorAll("[data-mv]").forEach(i=>i.oninput=()=>{ S.vals[i.dataset.mv].made=i.value; why(R.rows.find(r=>r.id===i.dataset.mv)); });
+    $("#mnote").oninput=e=>{S.note=e.target.value;}; $("#mre").onclick=step1; $("#msend").onclick=()=>send(false); };
+  /* fewer than planned: two ready reasons, or type another */
+  const why=r=>{ const el=document.querySelector(`[data-mw="${CSS.escape(r.id)}"]`); if(!el) return; const v=S.vals[r.id];
+    if(!short(r)){ el.innerHTML=""; return; } if(el.firstChild){ el.querySelector("[data-sh]").textContent=(+r.toMake-(+v.made||0))+" fewer. Why?"; return; }
+    el.innerHTML=`<div class="sub" style="color:var(--warn-tx);margin-top:4px"><span data-sh>${+r.toMake-(+v.made||0)} fewer. Why?</span> · Kenapa kurang? · 为什么少？</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${WHYS.map((w,i)=>`<button type="button" class="ghost" data-wy="${i}" style="min-height:44px;font-size:13px;padding:4px 8px">${T(...w)}</button>`).join("")}</div>
+      <input type="text" placeholder="or type the reason" aria-label="Reason ${esc(r.name)}" style="margin:8px 0 0" value="${esc(v.note)}">`;
+    const inp=el.querySelector("input"); inp.oninput=()=>{v.note=inp.value;};
+    el.querySelectorAll("[data-wy]").forEach(b=>b.onclick=()=>{ v.note=inp.value=WHYS[+b.dataset.wy][0]; }); };
+  const send=async(replace)=>{ const R=S.res, made={}, notes={}; R.rows.forEach(r=>{ made[r.id]=Math.max(0,parseInt(S.vals[r.id].made,10)||0); const n=String(S.vals[r.id].note||"").trim(); if(n) notes[r.id]=n; });
+    const body={date:d.date,nonce:S.nonce,note:S.note.trim(),seen:(d.made&&d.made.id)||"",made,notes,rows:R.rows.map(r=>({id:r.id,toMake:+r.toMake||0})),photo:R.photo||{},src:R.aiError?"typed":"photo"}; if(replace) body.replace=true;
+    const b=$("#msend"); b.disabled=true; b.textContent="Sending… keep this page open";
+    try{ await save("hqSubmitPart","opening","prep",body); ["p1","p2"].forEach(k=>PDB.del(PRE+k)); toast("Made numbers saved. Thank you!"); prepFresh(d.date); }
+    catch(e){ b.disabled=false; b.innerHTML=T("Send Made numbers","Hantar","提交");
       const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
-      if(m){ const c=await ask(`Someone already sent Made numbers${m[1]?" ("+m[1]+")":""}. What should happen?`,"Replace them with mine","Keep theirs, don't send mine"); if(c===1) return send(true); return prep(d.date); }
-      if(e.message!=="signin") toast(e.message,true); }
-  };
-  $("#msend").onclick=()=>send(false);
+      if(m){ const c=await ask(`${m[1]||"Someone"} already sent Made numbers. What should happen?`,"Replace them with mine","Keep theirs, don't send mine"); if(c===1) return send(true); return prep(d.date); }
+      if(e.message!=="signin") toast(e.message,true); } };
+  step1();
 }
 function prepFresh(date){ fresh("prep",date?{date}:{},()=>prep(date)); }
+
+/* 28 Dec 2026: photos staff post in the partner WhatsApp group, checked by the wa-delivery function. Extra information only: if it fails, the screen works without it. */
+let DLV={date:"",photos:[],at:0};
+async function dlvPhotos(date){ if(DLV.date===date&&Date.now()-DLV.at<20000) return;
+  try{ const r=await fetch(FN.replace(/ca$/,"wa-delivery")+"?do=screen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:await ticket(),date})}), j=await r.json(); if(!j.ok) return;
+    const ph=((j.data||{}).photos||[]).filter(x=>x.decision!=="already"), same=DLV.date===date&&JSON.stringify(ph)===JSON.stringify(DLV.photos); DLV={date,photos:ph,at:Date.now()};
+    if(!same&&/^#delivery/.test(location.hash)&&$("#dlvD")&&$("#dlvD").dataset.date===date&&ph.length) delivery(date); }catch(e){} }
+function dlvLine(x,pre){ const t=tm(x.at);
+  if(x.decision==="mark") return x.marked_at?`<div class="al" style="background:var(--ok-bg);color:var(--ok-tx)">${esc(pre)}${T("Marked delivered from the "+t+" photo","Ditanda dihantar dari gambar "+t,"已按 "+t+" 的照片标记送达")}</div>`
+    :`<div class="al">${esc(pre)}${T("Photo seen "+t+", looks right (trial, not marked)","Gambar "+t+" nampak betul (percubaan, belum ditanda)","已看到 "+t+" 的照片，看来正确（试用，未标记）")}</div>`;
+  if(x.decision==="hold") return `<div class="al bad">${esc(pre)}${T("Cakes left at "+t+". Check colours and numbers now","Kek keluar "+t+". Semak warna dan jumlah sekarang","蛋糕 "+t+" 已送出，请马上核对颜色和数量")}</div>`;
+  if(x.decision==="ask"||x.decision==="error") return `<div class="al bad">${esc(pre)}${T("Photo not sure, please check","Gambar tidak pasti, sila semak","照片不确定，请检查")}${x.why?`<div class="sub">${esc(x.why)}</div>`:""}</div>`;
+  return ""; }
 
 function delivery(date){
   $("#ttl").textContent="Delivery";
   const now=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
   const days=[-1,0,1].map(n=>{const x=new Date(now+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)});
   const cur=date||now;
+  dlvPhotos(cur);
   load("deliveries",{date:cur},d=>{
-    $("#main").innerHTML=`<div class="seg">${days.map(x=>`<button class="${x===cur?"on":""}" data-d="${x}">${fmtD(x)}</button>`).join("")}</div>
+    const W=(DLV.date===cur&&DLV.photos)||[];
+    $("#main").innerHTML=`<div class="seg" id="dlvD" data-date="${cur}">${days.map(x=>`<button class="${x===cur?"on":""}" data-d="${x}">${x===now?"Today":fmtD(x)}</button>`).join("")}</div>
+    ${W.filter(x=>!d.dos.some(o=>o.id===x.do_id)).map(x=>dlvLine(x,plName(x.pid)+": ")).join("")}
     ${d.dos.length?d.dos.map(o=>`<div class="card"><div class="sechd">${ico("outlets")}<h2>${esc(plName(o.pid))}<span class="t3">${esc(o.no||"Draft")}</span></h2></div>
-      <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${esc(o.status)}</span>${o.checkedBy?" · checked by "+esc(o.checkedBy)+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
+      ${W.filter(x=>x.do_id===o.id).map(x=>o.status==="delivered"&&!(x.decision==="mark"&&x.marked_at)?"":dlvLine(x,"")).join("")}
+      <div class="sub"><span class="pill ${o.status==="delivered"?"ok":o.checkedAt?"":"warn"}">${o.status==="delivered"?"Delivered":o.checkedAt?"Colours checked":"Not checked yet"}</span>${o.checkedBy?" · checked by "+esc(first(o.checkedBy))+" "+tm(o.checkedAt):""}${o.deliveredAt?" · delivered "+tm(o.deliveredAt):""}</div>
       ${o.note?`<div class="sub">${esc(o.note)}</div>`:""}
-      ${o.status!=="delivered"?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px"><button class="ghost" data-ck="${esc(o.id)}">Check colours</button><button data-dl="${esc(o.id)}">Delivered</button></div>`:""}
-      ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}</div><b>${l.qty}</b>${l.accepted!=null&&l.accepted!==l.qty?` <span class="pill warn">got ${l.accepted}</span>`:""}</div>`).join("")}
+      ${o.status!=="delivered"?`<div style="display:grid;gap:8px;margin:12px 0 4px">
+        <button class="${o.checkedAt?"ghost":""}" data-ck="${esc(o.id)}">${o.checkedAt?"✓ ":"1 · "}${T("Check colours","Semak warna","核对颜色")}</button>
+        <a class="btn ghost" href="#job/opening/deliveries">2 · ${T("Photo of the packed boxes","Foto kotak","拍装箱照片")}</a>
+        <button data-dl="${esc(o.id)}" ${o.checkedAt?"":"disabled"}>3 · ${T("Delivered","Sudah hantar","已送达")}</button>
+        ${o.checkedAt?"":`<div class="sub" style="text-align:center">Check the colours first, then Delivered opens.</div>`}</div>`:""}
+      ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}<div class="sub">${esc(cap(l.colour))}${colDay(String(l.colour||"").toUpperCase())?" · made "+colDay(String(l.colour||"").toUpperCase()):""}</div></div><b>${l.qty}</b>${l.accepted!=null&&l.accepted!==l.qty?` <span class="pill warn">got ${l.accepted}</span>`:""}</div>`).join("")}
       <div class="sub" style="margin-top:6px">${o.lines.reduce((s,l)=>s+(+l.qty||0),0)} cakes</div></div>`).join("")
      :`<div class="card">${T("No delivery orders for this day.","Tiada pesanan hantar.","当天没有送货单。")}</div>`}
 `;
@@ -291,15 +369,17 @@ function delivery(date){
     document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>deliverForm(d.dos.find(o=>o.id===b.dataset.dl),cur));
   });
 }
-const COLOURS=["RED","ORANGE","YELLOW","GREEN","BLUE","PURPLE","BLACK","PINK","WHITE","BROWN"];
+/* the 7 day-sticker colours (same order as COLS: BLACK = Sun ... PURPLE = Sat) */
+const COLOURS=["BLACK","ORANGE","YELLOW","GREEN","BLUE","RED","PURPLE"];
+const cap=c=>{c=String(c||"");return c.charAt(0)+c.slice(1).toLowerCase();};
 function checkForm(o,date){
   const rows=o.lines.map(l=>({productId:l.id,colour:l.colour,qty:+l.qty||0}));
   const draw=()=>{ $("#main").innerHTML=`<div class="card"><h2>${T("Check colours · "+(o.no||""),"Semak warna","核对颜色")}</h2>
     <div class="sub">${T("Match each cake to the sticker colour in the box.","Padankan warna pelekat.","按贴纸颜色核对。")}</div>
     ${rows.map((r,i)=>`<div class="row"><div class="n"><b>${esc(pname(r.productId))}</b>
-      <select data-c="${i}" style="margin:4px 0 0">${COLOURS.map(c=>`<option ${c===String(r.colour).toUpperCase()?"selected":""}>${c}</option>`).join("")}</select></div>
+      <select data-c="${i}" style="margin:4px 0 0">${(COLOURS.includes(String(r.colour).toUpperCase())||!r.colour?COLOURS:[String(r.colour).toUpperCase(),...COLOURS]).map(c=>`<option value="${c}" ${c===String(r.colour).toUpperCase()?"selected":""}>${cap(c)} · ${colDay(c)}</option>`).join("")}</select></div>
       <button class="btn ghost" data-q="${i}|-1">−</button><b style="min-width:26px;text-align:center">${r.qty}</b><button class="btn ghost" data-q="${i}|1">+</button></div>`).join("")}
-    <p><button id="cks" style="width:100%">Save check</button></p><p><button id="ckb" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+    <p><button id="cks" style="width:100%">${T("Save check","Simpan semakan","保存核对")}</button></p><p><button id="ckb" class="btn ghost" style="width:100%">${T("Cancel","Batal","取消")}</button></p></div>`;
     document.querySelectorAll("[data-c]").forEach(x=>x.onchange=()=>{rows[+x.dataset.c].colour=x.value;});
     document.querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{const [i,n]=x.dataset.q.split("|").map(Number); rows[i].qty=Math.max(0,rows[i].qty+n); draw();});
     $("#ckb").onclick=()=>delivery(date);
@@ -315,7 +395,7 @@ function deliverForm(o,date){
     ${o.lines.map(l=>`<div class="row"><div class="n">${dot(l.colour)}${esc(pname(l.id))}<div class="sub">Sent ${l.qty}</div></div>
       <input data-a="${esc(l.id+"|"+l.colour)}" type="number" inputmode="numeric" min="0" max="${l.qty}" value="${l.qty}" style="width:84px;margin:0;text-align:right"></div>`).join("")}
     <label>${T("Note (optional)","Nota","备注")}<input id="dln" type="text"></label>
-    <p><button id="dls" style="width:100%">${T("Save delivery","Simpan","保存")}</button></p><p><button id="dlb" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+    <p><button id="dls" style="width:100%">${T("Save delivery","Simpan","保存")}</button></p><p><button id="dlb" class="btn ghost" style="width:100%">${T("Cancel","Batal","取消")}</button></p></div>`;
   $("#dlb").onclick=()=>delivery(date);
   $("#dls").onclick=async()=>{ document.querySelectorAll("[data-a]").forEach(i=>{acc[i.dataset.a]=Math.max(0,+i.value||0);});
     const short=o.lines.some(l=>acc[l.id+"|"+l.colour]<(+l.qty||0));
@@ -324,6 +404,19 @@ function deliverForm(o,date){
     try{ const r=await save("hqDoDeliver",o.id,acc,$("#dln").value.trim()); toast((r&&r.msg)||"Delivery saved."); fresh("deliveries",{date},()=>delivery(date)); }
     catch(e){ b.disabled=false; b.textContent="Save delivery"; if(e.message!=="signin") toast(e.message,true); } };
 }
+
+/* HQ (28 Dec 2026): the two fridge checks and the HQ display, nothing else */
+function hq(){
+  $("#ttl").textContent="HQ kitchen";
+  load("home",{},d=>{ const J=d.jobs, f=(k,id)=>J[k].find(p=>p.id===id)||{};
+    const row=(k,id,en,ms,zh)=>{ const p=f(k,id); return `<a class="row" href="#job/${k}/${id}"><div class="n"><b>${T(en,ms,zh)}</b></div>${p.done?`<span class="pill ok">✓ ${esc(first(p.by))} ${tm(p.at)}</span>`:`<span class="pill warn">${T("To do","Belum","未做")}</span>`}<span class="go" style="width:30px;height:30px;font-size:18px">›</span></a>`; };
+    $("#main").innerHTML=`<div class="card">${sec("kitchen","Morning · by "+J.openBy,"Pagi","早上")}
+      ${row("opening","eq","Fridges and freezers","Peti sejuk & beku","冰箱与冷冻柜")}
+      ${row("opening","display","Cakes put on the HQ display","Kek di paparan HQ","HQ 展示柜的蛋糕")}</div>
+    <div class="card">${sec("outlets","Closing · by "+J.closeBy,"Tutup","打烊")}
+      ${row("closing","eq","Fridges and freezers","Peti sejuk & beku","冰箱与冷冻柜")}
+      ${row("closing","count","HQ closing count","Kiraan tutup HQ","HQ 打烊盘点")}</div>
+    <p class="sub" style="text-align:center">${T("The closing count is checked against the morning cakes, so send the morning one first.","Hantar kiraan pagi dahulu.","请先提交早上的数量。")}</p>`; }); }
 
 function outlets(pid,date){
   $("#ttl").textContent="Outlets";
@@ -339,7 +432,7 @@ function outlets(pid,date){
       ${d.check.map(c=>`<tr><td>${esc(pname(c.id))}</td><td>${c.avail??""}</td><td>${c.waste||""}</td><td>${c.balance??""}</td><td>${c.sold??""}</td><td>${c.diff>0?`<span class="pill warn">${c.diff}</span>`:c.diff<0?`<span class="pill">+${-c.diff}</span>`:""}</td></tr>`).join("")}</table>
       ${d.note?`<p class="sub">Note: ${esc(d.note)}</p>`:""}`:`<span class="pill warn">${T("Not sent yet","Belum dihantar","尚未提交")}</span>
         <p class="sub">Outlet staff send it each night with the outlet's own QR link (no sign-in). The 4 daily group reminders still go out.</p>`}</div>
-    <div class="row" style="gap:6px"><button class="btn ghost" data-dd="-1">◀ Day before</button><button class="btn ghost" data-dd="1">Next day ▶</button></div>`;
+    <div class="row" style="gap:6px"><button class="btn ghost" data-dd="-1">◀ ${T("Day before","Semalam","前一天")}</button><button class="btn ghost" data-dd="1">${T("Next day","Esok","后一天")} ▶</button></div>`;
     document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>outlets(b.dataset.p,date));
     document.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{const x=new Date(date+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+(+b.dataset.dd));outlets(pid,x.toISOString().slice(0,10));});
   });
@@ -354,7 +447,7 @@ function more(){
     ${ME&&ME.office?t("#bills","office","Weekly bills","Bil mingguan","每周账单"):""}
     ${t(OLD,"office","Previous app","Aplikasi lama","旧版应用")}</div>
     <div class="card" style="margin-top:14px"><h2>Signed in</h2><div class="sub">${esc((session()||{}).name||"")}</div>
-    <p style="margin:12px 0 0"><button class="ghost" id="out" style="width:100%">Sign out</button></p></div>`;
+    <p style="margin:12px 0 0"><button class="ghost" id="out" style="width:100%">${T("Sign out","Log keluar","退出登录")}</button></p></div>`;
   $("#out").onclick=()=>{localStorage.removeItem(KT);localStorage.removeItem(K);sessionStorage.removeItem(K);Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k));signin();};
 }
 
@@ -399,35 +492,86 @@ function recipes(kind,id,arg){
   });
 }
 
+/* Team calendar (17 Dec audit): everything inside the new app. One week at a time, day by day: holidays, events, who is on leave or off, shifts.
+   Same Apps Script calls as the previous app (calInfo, calDaySet, calEventAdd, calEventDel, calLeaveAdd). When Alfred's Work Schedule sheet is
+   connected, shifts come from that sheet and are never changed from here (same rule as before). */
+let CALW=0, CALD=null;
+const CSL={M:"Morning",P:"Production",F:"Full day",O:"Off"};
+const SAWAY=["AL","PH","OIL","UL","MC","ABS","TBC"];
 function calendar(){
   $("#ttl").textContent="Team calendar";
-  load("calendar",{},d=>{
-    const SL={M:"Morning",P:"Production",F:"Full day",O:"Off"}, DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    const rota=(d.staff.find(x=>x.kind==="rota"&&x.data&&x.data.people)||{}).data;
-    const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"});
-    const leave=d.staff.filter(x=>/^(leave|mc)$/i.test(x.kind||"")||(x.data&&x.data.from&&x.data.status)).map(x=>({kind:x.kind,...(x.data||{})}))
-      .filter(l=>l.to>=today&&l.status!=="cancelled"&&l.status!=="rejected").sort((a,b)=>String(a.from).localeCompare(b.from));
-    const stP=st=>st==="approved"?`<span class="pill ok">Approved</span>`:st==="pending"||st==="team"||st==="ready"?`<span class="pill warn">Waiting</span>`:`<span class="pill">${esc(st||"")}</span>`;
-    $("#main").innerHTML=`
-    <div class="card" id="lvAct"><div class="skel"></div><div class="sub">${T("Checking leave that needs your answer…","Menyemak cuti…","正在检查请假…")}</div></div>
-    <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}
-      <div class="sub">1 to 3 days in a row. Your team and Alfred see it at once.</div>
-      <p><button id="lv">Apply for leave</button></p></div>
-    <div class="card"><h2>${T("Leave coming up","Cuti akan datang","即将请假")}</h2>
-      ${leave.length?leave.map(l=>`<div class="row"><div class="n"><b>${esc(l.name||l.who||l.key||"")}</b><div class="sub">${fmtD(l.from)}${l.to&&l.to!==l.from?" – "+fmtD(l.to):""}${l.kind==="mc"?" · MC":""}${l.reason?" · "+esc(l.reason):""}</div></div>${stP(l.status)}</div>`).join(""):`<div class="sub">No leave booked.</div>`}</div>
-    <div class="card"><h2>${T("Normal week","Minggu biasa","常规班次")}</h2>
-      ${rota?`<table><tr><th>Name</th>${DAYS.map(x=>`<th>${x}</th>`).join("")}</tr>${Object.keys(rota.people).map(n=>`<tr><td>${esc(n)}</td>${rota.people[n].map(c=>`<td title="${esc(SL[c]||c)}">${c==="O"?`<span class="muted">Off</span>`:esc(c||"")}</td>`).join("")}</tr>`).join("")}</table>
-      <div class="sub">M = morning · P = production · F = full day</div>`:`<div class="sub">No week set yet.</div>`}</div>
-    <div class="card"><h2>${T("Holidays this month","Cuti umum","公共假期")}</h2>
-      ${d.holidays.length?d.holidays.map(h=>`<div class="row"><div class="n">${esc(h.name)}<div class="sub">${esc(h.region)} · ${esc(h.type)}</div></div><span class="pill">${fmtD(h.date)}</span></div>`).join(""):`<div class="sub">None.</div>`}</div>
-    <p><a class="btn ghost" href="${OLD}#cal">Plan the week or change a day (previous app)</a></p>`;
-    $("#lv").onclick=leaveForm; leaveActions();
-  });
+  $("#main").innerHTML=`<div class="card" id="lvAct"><div class="skel"></div></div><div id="calW"><div class="card"><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="card">${sec("cal","Apply for leave","Mohon cuti","申请请假")}<div class="sub">1 to 3 days in a row, at least 2 weeks ahead. Two teammates agree, then Alfred approves.</div>
+      <p><button id="lv" style="width:100%">${T("Apply for leave","Mohon cuti","申请请假")}</button></p></div>`;
+  $("#lv").onclick=leaveForm; calLoad();
+}
+async function calLoad(){ try{ CALD=await save("calInfo"); }catch(e){ if(e.message!=="signin"&&$("#calW")) $("#calW").innerHTML=`<div class="card err">${esc(e.message)}</div>`; return; } leaveDraw(CALD); calDraw(); }
+function calDraw(){ const C=CALD, el=$("#calW"); if(!C||!el) return;
+  const SM=!!(C.sched&&C.sched.ok), SP=SM?(C.sched.people||[]):[], cells=(C.sched||{}).cells||{};
+  const name=k=>((C.people||[]).find(p=>p.key===k)||{}).name||first(String(k||""));
+  const dow=d=>(new Date(d+"T00:00:00Z").getUTCDay()+6)%7;
+  const shift=(k,d)=>((C.days||{})[d]||{})[k]||((C.week||{})[k]||[])[dow(d)]||"";
+  const onLv=d=>(C.leave||[]).filter(l=>/^(team|ready|approved)$/.test(l.status||"")&&l.from<=d&&l.to>=d);
+  const evOn=d=>(C.events||[]).filter(e=>e.from<=d&&(e.to||e.from)>=d);
+  const rota=SM?SP.map(p=>p.key||p.name):Object.keys(C.week||{}).filter(k=>(C.week[k]||[]).some(Boolean));
+  const t=C.today, mon=addDay(t,-dow(t)+7*CALW), days=[0,1,2,3,4,5,6].map(i=>addDay(mon,i));
+  const dayHtml=d=>{ const ph=(C.hols||{})[d], lv=onLv(d), ev=evOn(d), lines=[];
+    if(SM) SP.forEach(p=>{ const v=String((cells[d]||{})[p.sid]||"").trim(); if(!v) return; const nm=p.key?name(p.key):p.name, up=v.toUpperCase();
+        lines.push([nm, SAWAY.some(a=>up.split(/[^A-Z]+/).includes(a))?"away":(up==="OFF"||up==="-")?"off":"on", v, p.key===C.me]); });
+    else rota.forEach(k=>{ const v=shift(k,d); if(!v) return; lines.push([name(k), v==="O"?"off":"on", CSL[v]||v, k===C.me]); });
+    const away=lv.map(l=>`<span class="pill ${l.status==="approved"?"bad":"warn"}">${esc(first(l.name||name(l.key)))} ${l.kind==="mc"?"MC":"leave"}${l.status==="approved"?"":" (waiting)"}</span>`)
+      .concat(lines.filter(x=>x[1]==="away").map(x=>`<span class="pill bad">${esc(first(x[0]))} ${esc(x[2].split(" ")[0])}</span>`));
+    const on=lines.filter(x=>x[1]==="on"), off=lines.filter(x=>x[1]==="off");
+    return `<a class="row" href="javascript:void 0" data-cday="${d}" style="align-items:flex-start${d===t?";background:var(--soft);margin:0 -10px;padding:11px 10px;border-radius:12px":""}">
+      <div style="width:48px;flex:none;text-align:center"><div class="sub">${WD3[new Date(d+"T00:00:00Z").getUTCDay()]}</div><b style="font:700 24px/1 var(--display)">${+d.slice(8)}</b></div>
+      <div class="n">${ph?`<span class="pill warn">Holiday · ${esc(ph)}</span> `:""}${ev.map(e=>`<span class="pill">${esc(e.title)}</span>`).join(" ")}${away.length?`<div style="margin:3px 0;display:flex;gap:4px;flex-wrap:wrap">${away.join("")}</div>`:""}
+        ${on.length?`<div class="sub">${on.map(x=>`${x[3]?"<b style=\"color:var(--accent)\">":""}${esc(first(x[0]))} ${esc(String(x[2]).replace(/^(Morning|Production|Full day)$/,m=>m[0]))}${x[3]?"</b>":""}`).join(" · ")}</div>`:`<div class="sub">${SM&&!Object.keys(cells[d]||{}).length?"Not in the schedule yet":"No shifts set"}</div>`}
+        ${off.length?`<div class="sub muted">Off: ${off.map(x=>esc(first(x[0]))).join(", ")}</div>`:""}</div></a>`; };
+  el.innerHTML=`<div class="card">${sec("cal","Week of "+fmtD(mon),"Minggu","本周")}
+    <div class="two" style="margin:0 0 6px"><button class="ghost" data-cw="-1">${T("‹ Last week","Minggu lalu","上周")}</button><button class="ghost" data-cw="1">${T("Next week ›","Minggu depan","下周")}</button></div>
+    ${CALW?`<p style="margin:0 0 6px"><button class="ghost" data-cw="0" style="width:100%;min-height:40px">${T("Back to this week","Minggu ini","回到本周")}</button></p>`:""}
+    ${days.map(dayHtml).join("")}
+    <div class="sub" style="margin-top:8px">M = morning · P = production · F = full day.${SM?" Shifts come from Alfred's Work Schedule sheet.":""}${C.canPlan?" Tap a day to add an event, leave or MC"+(SM?".":", or change a shift."):""}</div></div>`;
+  el.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{ CALW=b.dataset.cw==="0"?0:CALW+(+b.dataset.cw); calDraw(); });
+  el.querySelectorAll("[data-cday]").forEach(a=>a.onclick=()=>{ if(C.canPlan) calDay(a.dataset.cday,{SM,rota,name,shift,evOn}); });
+}
+function sheet(html){ const w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:40;background:rgba(43,27,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+  w.innerHTML=`<div class="card" style="width:100%;max-width:520px;max-height:90vh;overflow:auto">${html}<p><button class="ghost" data-x style="width:100%">${T("Close","Tutup","关闭")}</button></p></div>`;
+  w.onclick=e=>{ if(e.target===w) w.remove(); }; document.body.appendChild(w); w.querySelector("[data-x]").onclick=()=>w.remove(); return w; }
+function calDay(d,H){ const C=CALD;
+  const w=sheet(`<h2>${fmtD(d)}</h2>
+    ${H.evOn(d).map(e=>`<div class="row"><div class="n"><b>${esc(e.title)}</b>${e.note?`<div class="sub">${esc(e.note)}</div>`:""}</div><button class="ghost" data-evdel="${esc(e.id)}" style="min-height:40px">Remove</button></div>`).join("")}
+    ${!H.SM&&H.rota.length?`<h3>Shifts this day</h3>${H.rota.map(k=>{ const o=((C.days||{})[d]||{})[k]||"", nw=((C.week||{})[k]||[])[(new Date(d+"T00:00:00Z").getUTCDay()+6)%7]||"";
+      return `<label class="row" style="gap:8px"><span class="n">${esc(H.name(k))}</span><select data-dayset="${esc(k)}" style="width:170px;margin:0"><option value="" ${!o?"selected":""}>Normal (${esc(CSL[nw]||"none")})</option>${["M","P","F","O"].map(x=>`<option value="${x}" ${o===x?"selected":""}>${CSL[x]}</option>`).join("")}</select></label>`; }).join("")}`:""}
+    <h3>Add to this day</h3>
+    <div class="two"><button data-add="ev">Event or activity</button><button class="ghost" data-add="lv">Leave or MC</button></div>`);
+  const close=()=>{ w.remove(); calDraw(); };
+  w.querySelectorAll("[data-dayset]").forEach(x=>x.onchange=async()=>{ x.disabled=true; try{ CALD=await save("calDaySet",d,x.dataset.dayset,x.value); toast(x.value?`${H.name(x.dataset.dayset)}: ${CSL[x.value]} on ${fmtD(d)}`:"Back to the normal week"); calDraw(); }catch(e){ x.disabled=false; if(e.message!=="signin") toast(e.message,true); } });
+  w.querySelectorAll("[data-evdel]").forEach(b=>b.onclick=async()=>{ const c=await ask("Remove this event from the calendar?","Yes, remove it","No, keep it"); if(c!==1) return; b.disabled=true;
+    try{ CALD=await save("calEventDel",b.dataset.evdel); toast("Removed."); close(); }catch(e){ b.disabled=false; if(e.message!=="signin") toast(e.message,true); } });
+  w.querySelector('[data-add="ev"]').onclick=()=>{ w.remove(); const f=sheet(`<h2>${T("Event or activity","Acara","活动")}</h2><div class="sub">Everyone sees it on the calendar.</div>
+      <label>What<input id="et" maxlength="80" placeholder="e.g. Christmas market"></label><label>From<input id="ef" type="date" value="${d}"></label><label>To<input id="eo" type="date" value="${d}"></label><label>Note (optional)<input id="en" maxlength="200"></label>
+      <p><button id="es" style="width:100%">${T("Save","Simpan","保存")}</button></p>`);
+    f.querySelector("#es").onclick=async e=>{ const t=f.querySelector("#et").value.trim(); if(t.length<2){toast("Write what the event is.",true);return;} e.target.disabled=true;
+      try{ CALD=await save("calEventAdd",{title:t,from:f.querySelector("#ef").value,to:f.querySelector("#eo").value||f.querySelector("#ef").value,note:f.querySelector("#en").value.trim()}); f.remove(); toast("On the calendar."); calDraw(); }
+      catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); } }; };
+  w.querySelector('[data-add="lv"]').onclick=()=>{ w.remove(); let kind="leave";
+    const ppl=(C.people||[]).filter(p=>p.key);
+    const f=sheet(`<h2>${T("Add leave or MC","Tambah cuti / MC","添加请假或病假")}</h2><div class="sub">For Alfred and Joscelyn: added straight to the calendar, no team vote.</div>
+      <label>Who<select id="aw"><option value="">Choose…</option>${ppl.map(p=>`<option value="${esc(p.key)}">${esc(p.name)}</option>`).join("")}</select></label>
+      <div class="seg"><button type="button" class="on" data-k="leave">Leave</button><button type="button" data-k="mc">MC</button></div>
+      <label>From<input id="af" type="date" value="${d}"></label><label>To<input id="ao" type="date" value="${d}"></label><label>Reason (optional)<input id="ar" maxlength="200"></label>
+      <p><button id="as" style="width:100%">${T("Add","Tambah","添加")}</button></p>`);
+    f.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; f.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b)); });
+    f.querySelector("#as").onclick=async e=>{ const who=f.querySelector("#aw").value; if(!who){toast("Pick the person.",true);return;} e.target.disabled=true;
+      try{ const r=await save("calLeaveAdd",{who,from:f.querySelector("#af").value,to:f.querySelector("#ao").value||f.querySelector("#af").value,kind,reason:f.querySelector("#ar").value.trim()}); f.remove(); toast(r&&r.warn?"Added. "+r.warn:"Added to the calendar."); calLoad(); }
+      catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); } }; };
 }
 /* leave answers inside the new app: the team agrees, Alfred / Joscelyn approve, you can cancel your own. Same Apps Script rules (calInfo, calLeaveVote, calLeaveDecide, calLeaveCancel). */
 const rangeTxt=(f,t)=>fmtD(f)+(t&&t!==f?" – "+fmtD(t):"");
-async function leaveActions(){ const el=$("#lvAct"); if(!el) return; let C;
-  try{ C=await save("calInfo"); }catch(e){ if(e.message!=="signin"&&$("#lvAct")) $("#lvAct").innerHTML=`<div class="sub">Leave answers could not load: ${esc(e.message)}</div>`; return; }
+async function leaveActions(){ return calLoad(); }
+function leaveDraw(C){
   const box=$("#lvAct"); if(!box) return; const me=C.me, t=C.today, live=l=>!l.expired&&l.key!==me&&(l.status==="ready"||l.status==="team");
   const votes=l=>(l.votes||[]).length?`<div class="sub">${(l.votes||[]).map(v=>`${esc(v.name||v.key)} ${v.ok?"agreed":"said not OK"}`).join(" · ")}</div>`:"";
   let h="";
@@ -457,7 +601,7 @@ function leaveForm(){
     <label class="sub">To · Hingga · 到</label><input type="date" id="lt">
     <label class="sub">Reason · Sebab · 原因</label><input id="lr" maxlength="300" placeholder="Why do you need leave?">
     <div class="seg">${["Family matter","Personal appointment","Holiday / trip"].map(r=>`<button type="button" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>
-    <p><button id="ls" style="width:100%">Send</button></p><p><button id="lc" class="btn ghost" style="width:100%">Cancel</button></p></div>`;
+    <p><button id="ls" style="width:100%">${T("Send","Hantar","提交")}</button></p><p><button id="lc" class="btn ghost" style="width:100%">${T("Cancel","Batal","取消")}</button></p></div>`;
   document.body.appendChild(w);
   const f=w.querySelector("#lf"), t=w.querySelector("#lt"), r=w.querySelector("#lr");
   f.onchange=()=>{ if(!t.value||t.value<f.value)t.value=f.value; };
@@ -466,7 +610,7 @@ function leaveForm(){
   w.querySelector("#ls").onclick=async e=>{
     if(!f.value){toast("Pick the first day.",true);return;} if(r.value.trim().length<3){toast("Tap a reason or write why.",true);return;}
     e.target.disabled=true;
-    try{ await save("calLeaveApply",{from:f.value,to:t.value||f.value,reason:r.value.trim(),token:tok}); w.remove(); toast("Sent. Your team and Alfred will see it."); fresh("calendar",{},()=>calendar()); }
+    try{ await save("calLeaveApply",{from:f.value,to:t.value||f.value,reason:r.value.trim(),token:tok}); w.remove(); toast("Sent. Your team and Alfred will see it."); calLoad(); }
     catch(x){ e.target.disabled=false; if(x.message!=="signin") toast(x.message,true); }
   };
 }
@@ -488,7 +632,7 @@ function bills(){
     const by={}; d.bills.forEach(b=>(by[b.week]=by[b.week]||[]).push(b));
     const st=b=>b.inBukku?`<span class="pill ok">Draft in Bukku</span>`:b.auto&&b.auto.err?`<span class="pill bad">Not sent</span>`:b.status==="issued"?`<span class="pill warn">Ready, not in Bukku</span>`:b.auto&&b.auto.due?`<span class="pill">Auto-bill ${fmtD(b.auto.due)}</span>`:`<span class="pill">Not issued yet</span>`;
     const rm=v=>v==null?"":"RM "+(+v).toFixed(2);
-    $("#main").innerHTML=`<div class="card">${sec("office","Weekly bills","Bil mingguan","每周账单")}<div class="sub">The Auto-bill makes each outlet's INV, CF and CN every Monday and sends them to Bukku as drafts. Payments stay in Bukku.</div></div>
+    $("#main").innerHTML=`<div class="card">${sec("office","Weekly bills","Bil mingguan","每周账单")}<div class="sub">The Auto-bill makes each outlet's INV, CF and CN every Monday and sends them to Bukku. Payments stay in Bukku.</div></div>
     ${d.weeks.filter(w=>by[w]).map(w=>`<div class="card"><h2 style="font-size:21px">Week from ${fmtD(w)}</h2>${by[w].map(b=>`<div class="cnt">
       <div class="row" style="border:0;padding:0"><div class="n"><b>${esc(plName(b.pid))}</b><div class="sub">${b.reports} closing reports · ${b.dos} DOs${b.inv?` · ${esc(b.inv)}${b.cf?", "+esc(b.cf):""}${b.cn?", "+esc(b.cn):""}`:""}</div></div>${st(b)}</div>
       ${b.totals?`<div class="sub" style="margin-top:4px">Invoice ${rm(b.totals.inv)} · CF ${rm(b.totals.cf)} · CN −${rm(b.totals.cn).slice(3)} · <b>Net ${rm(b.totals.net)}</b></div>`:""}
@@ -497,23 +641,46 @@ function bills(){
       ${(b.auto&&b.auto.soft||[]).map(x=>`<div class="al">${esc(x)}</div>`).join("")}
       ${b.status==="issued"&&!b.inBukku?`<button data-bill="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Send to Bukku (draft)","Hantar ke Bukku","发送到 Bukku")}</button>`:""}
       ${b.doLeft.length?`<div class="sub" style="margin-top:8px">Delivered DOs not in Bukku:</div>${b.doLeft.map(x=>`<div class="row"><div class="n">${esc(x.no)} · ${fmtD(x.date)}</div><button class="ghost" data-do="${esc(b.pid)}_${esc(b.week)}|${esc(x.id)}" style="min-height:40px">Send to Bukku</button></div>`).join("")}`:""}
-      ${b.status!=="issued"&&w<d.weeks[0]?`<p style="margin:8px 0 0"><a class="btn ghost" href="office.html" style="width:100%">Settle this week in the office app</a></p>`:""}
+      ${b.status!=="issued"&&w<=d.weeks[0]?`<button data-auto="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Make this week's bill now","Buat bil minggu ini","现在开本周账单")}</button>
+        <h3>${b.waive&&b.waive.length?"Waived cakes (not billed)":""}</h3>${(b.waive||[]).map((x,i)=>`<div class="row"><div class="n"><b>${x.qty} × ${esc(pname(x.id))}</b><div class="sub">${esc(x.reason)}</div></div><button class="ghost" data-wrm="${esc(b.pid)}|${esc(b.week)}|${i}" style="min-height:40px" aria-label="Remove ${esc(pname(x.id))}">Remove</button></div>`).join("")}
+        ${b.waive?`<button class="ghost" data-wadd="${esc(b.pid)}|${esc(b.week)}" style="width:100%;margin-top:8px">${T("Waive a cake (don't bill it)","Kecualikan kek","免收某款蛋糕")}</button>`:""}`:""}
       </div>`).join("")}</div>`).join("")}`;
+    const billW=k=>{ const [pid,ws,i]=k.split("|"); return {pid,ws,i:+i,b:d.bills.find(b=>b.pid===pid&&b.week===ws)}; };
+    const putW=async(x,list)=>{ const r=await save("billWaive",x.pid+"_"+x.ws,list.map(w=>({productId:w.id,qty:w.qty,reason:w.reason}))); fresh("billsWeeks",{},()=>bills()); return r; };
+    document.querySelectorAll("[data-wrm]").forEach(el=>el.onclick=async()=>{ const x=billW(el.dataset.wrm), w=x.b.waive[x.i];
+      if(await ask(`Bill ${w.qty} × ${pname(w.id)} again?`,"Yes, put it back on the bill","No, keep it waived")!==1) return;
+      el.disabled=true; try{ await putW(x,x.b.waive.filter((_,j)=>j!==x.i)); toast("Removed. It will be billed."); }catch(e){ el.disabled=false; if(e.message!=="signin") toast(e.message,true); } });
+    document.querySelectorAll("[data-wadd]").forEach(el=>el.onclick=()=>waiveForm(billW(el.dataset.wadd),putW));
     document.querySelectorAll("[data-bill]").forEach(b=>b.onclick=async()=>{ const [pid,ws]=b.dataset.bill.split("|"); b.disabled=true; b.textContent="Sending…";
       try{ const r=await save("bukkuSendBill",pid,ws); toast((r&&r.msg)||"Sent to Bukku as a draft."); fresh("billsWeeks",{},()=>bills()); }catch(e){ b.disabled=false; b.textContent="Send to Bukku (draft)"; if(e.message!=="signin") toast(e.message,true); } });
+    document.querySelectorAll("[data-auto]").forEach(b=>b.onclick=async()=>{ const [pid,ws]=b.dataset.auto.split("|");
+      const c=await ask(`Make ${plName(pid)}'s bill for the week of ${fmtD(ws)} now? It is made from the closing reports and DOs, the same as the Monday auto-bill.`,"Yes, make the bill now","No, wait for Monday"); if(c!==1) return;
+      b.disabled=true; b.textContent="Making the bill…";
+      try{ const r=await save("billAutoNow",pid,ws); toast((r&&r.msg)||"Bill made."); fresh("billsWeeks",{},()=>bills()); }catch(e){ b.disabled=false; b.textContent="Make this week's bill now"; if(e.message!=="signin") toast(e.message,true); } });
     document.querySelectorAll("[data-do]").forEach(b=>b.onclick=async()=>{ const [wid,id]=b.dataset.do.split("|"); b.disabled=true; b.textContent="Sending…";
       try{ const r=await save("bukkuSendDO",wid,id); toast((r&&r.msg)||"DO sent to Bukku."); b.closest(".row").remove(); }catch(e){ b.disabled=false; b.textContent="Send to Bukku"; if(e.message!=="signin") toast(e.message,true); } });
   });
 }
 
+function waiveForm(x,putW){ const w=sheet(`<h2>${T("Waive a cake","Kecualikan kek","免收蛋糕")}</h2><div class="sub">${esc(plName(x.pid))} · week from ${fmtD(x.ws)}. It goes on the credit note with your reason.</div>
+    <label>${T("Cake","Kek","蛋糕")}<select id="wvp"><option value="">Choose cake…</option>${(x.b.cakes||[]).map(id=>[id,pname(id)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join("")}</select></label>
+    <label>${T("How many","Berapa","数量")}<input id="wvq" type="number" inputmode="numeric" min="1"></label>
+    <label>${T("Reason","Sebab","原因")}<input id="wvr" type="text" value="Not on the outlet's POS"></label>
+    <p><button id="wvs" style="width:100%">${T("Waive it","Kecualikan","确认免收")}</button></p>`);
+  const q=s=>w.querySelector(s);
+  q("#wvs").onclick=async()=>{ const id=q("#wvp").value, qty=parseInt(q("#wvq").value,10), reason=q("#wvr").value.trim();
+    if(!id) return toast("Choose the cake.",true); if(!(qty>=1)) return toast("Type how many.",true); if(reason.length<3) return toast("Write the reason.",true);
+    const b=q("#wvs"); b.disabled=true; b.textContent="Saving…";
+    try{ await putW(x,[...x.b.waive,{id,qty,reason}]); w.remove(); toast("Waived. It goes on the credit note."); }catch(e){ b.disabled=false; b.textContent="Waive it"; if(e.message!=="signin") toast(e.message,true); } }; }
+
 /* ---------- sign-in (same PIN as the current app) ---------- */
 function signin(msg){
-  $("#ttl").textContent="Chaleur Atelier"; $("#who").textContent="Back office"; $("#nav").innerHTML="";
+  $("#ttl").textContent="Chaleur Atelier"; $("#who").textContent="Back office"; $("#nav").innerHTML=""; $("#acct").hidden=true;
   $("#main").innerHTML=`<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:center;margin:6px 0 14px"><span class="logo" style="width:72px;height:72px;border-radius:20px">${document.querySelector(".hd .logo").innerHTML}</span></div>
     <h2 style="text-align:center">${T("Sign in","Log masuk","登录")}</h2>${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:""}
-    <label for="id">Phone number or name</label><input id="id" autocomplete="username" autocapitalize="characters">
-    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
-    <button id="go" style="width:100%;margin-top:4px">Sign in</button><p id="st" class="sub" style="text-align:center;min-height:18px"></p></div>`;
+    <label for="id">${T("Phone number or name","Nombor telefon atau nama","电话号码或名字")}</label><input id="id" autocomplete="username" autocapitalize="characters">
+    <label for="pin">PIN · PIN · 密码</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password">
+    <button id="go" style="width:100%;margin-top:4px">${T("Sign in","Log masuk","登录")}</button><p id="st" class="sub" style="text-align:center;min-height:18px"></p></div>`;
   try{$("#id").value=localStorage.getItem("chaleur.lastid")||"";}catch(e){}
   $("#pin").onkeydown=e=>{if(e.key==="Enter")$("#go").click();};
   $("#go").onclick=async()=>{
@@ -536,7 +703,13 @@ const colHex=n=>(COLS.find(c=>c[0]===n)||[0,"#999"])[1];
 const colDay=n=>WD3[COLS.findIndex(c=>c[0]===n)]||"";
 const ageOfC=(c,iso)=>{const i=COLS.findIndex(x=>x[0]===c); return i<0?0:(dwk(iso)-i+7)%7;};
 let JINFO=null, JAT=0; const JPH={};
-const JPART={opening:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],display:["HQ display count","Kiraan paparan HQ","HQ 展示柜盘点"],deliveries:["Outlet deliveries","Hantaran kedai","门店送货"]},
+/* 16 Dec audit: photos are kept on the phone (IndexedDB) until the part is sent, so they survive when the phone reloads the page after the camera */
+const PDB=(()=>{ let p=null; const db=()=>p||(p=new Promise((res,rej)=>{ const r=indexedDB.open("ca3",1); r.onupgradeneeded=()=>r.result.createObjectStore("ph"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const tx=(m,f)=>db().then(d=>new Promise((res,rej)=>{ const t=d.transaction("ph",m), q=f(t.objectStore("ph")); t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error); }));
+  return { put:(k,v)=>tx("readwrite",s=>s.put(v,k)).catch(()=>{}), del:k=>tx("readwrite",s=>s.delete(k)).catch(()=>{}),
+    load:async pre=>{ try{ const d=await db(); return await new Promise(res=>{ const out={}, c=d.transaction("ph").objectStore("ph").openCursor(IDBKeyRange.bound(pre,pre+"\uffff"));
+      c.onsuccess=()=>{ const x=c.result; if(!x) return res(out); out[String(x.key).slice(pre.length)]=x.value; x.continue(); }; c.onerror=()=>res(out); }); }catch(e){ return {}; } } }; })();
+const JPART={opening:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],display:["Cakes on the HQ display","Kek di paparan HQ","HQ 展示柜的蛋糕"],deliveries:["Outlet deliveries","Hantaran kedai","门店送货"]},
   closing:{eq:["Fridges & freezers","Peti sejuk & beku","冰箱与冷冻柜"],count:["HQ display count","Kiraan paparan HQ","HQ 展示柜盘点"],lists:["Mise en place lists","Senarai mise en place","备料清单"]}};
 async function jInfo(force){ if(!force&&JINFO&&Date.now()-JAT<45000) return JINFO; JINFO=await save("hqInfo",undefined); JAT=Date.now(); return JINFO; }
 const jKey=(kind,part)=>"ca3.job."+(JINFO?JINFO.today:"")+"."+kind+"."+part;
@@ -552,15 +725,19 @@ async function shrinkImg(file,max=1400){ const url=URL.createObjectURL(file);
 const phBox=(k,title,hint)=>`<div class="phx ${JPH[k]?"on":""}"><div class="n"><b>${JPH[k]?"✓ ":""}${esc(title)}</b>${hint?`<div class="sub">${esc(hint)}</div>`:""}</div>
   ${JPH[k]?`<img src="${JPH[k]}" alt="">`:""}<label class="btn ${JPH[k]?"ghost":""} phb">${JPH[k]?"Retake":"Take photo"}<input type="file" accept="image/*" data-ph="${esc(k)}" hidden></label></div>`;
 function jHead(kind,part,info){ const L=JPART[kind][part], had=info.day&&info.day[kind]&&info.day[kind].parts&&info.day[kind].parts[part];
-  return `<p style="margin:0 0 10px"><a href="#today" class="sub">‹ Back to Today</a></p><div class="card">${sec("kitchen",L[0],L[1],L[2])}
+  return `<p style="margin:0 0 10px"><a href="#${jobHome(part)}" class="sub">‹ ${part==="deliveries"?"Back to Delivery":"Back to HQ"}</a></p><div class="card">${sec("kitchen",L[0],L[1],L[2])}
     <div class="sub">${kind==="opening"?"Opening":"Closing"} · ${fmtD(info.today)}</div>
     ${had?`<div class="al" style="margin-top:10px">${esc(had.by||"Someone")} already sent this at ${tm(had.at)}. Sending again replaces it.</div>`:""}</div>`; }
 async function job(kind,part){
-  if(!JPART[kind]||!JPART[kind][part]) return today();
+  if(!JPART[kind]||!JPART[kind][part]) return prep();
   $("#ttl").textContent=JPART[kind][part][0];
   $("#main").innerHTML=`<div class="card"><div class="skel"></div><p class="sub">${T("Opening the form…","Membuka borang…","正在打开…")}</p></div>`;
   let info; try{ info=await jInfo(); }catch(e){ if(e.message!=="signin") $("#main").innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button onclick="job('${kind}','${part}')">Try again</button></div>`; return; }
   const had=info.day&&info.day[kind]&&info.day[kind].parts&&info.day[kind].parts[part];
+  const PPRE=info.today+"|"; Object.assign(JPH,await PDB.load(PPRE));
+  /* 28 Dec 2026: new cakes reach HQ stock only through this morning count, so today's new cakes are suggested from the prep list (Made, up to HQ's need) */
+  if(part==="display"&&!had&&!info.hqNew){ const pr=await api("prep",{date:info.today}).catch(()=>null), hid=(info.hq||{}).id||"hq";
+    info.hqNew=((pr&&pr.rows)||[]).map(r=>[r.id,Math.min(+(r.made??r.make)||0,+(r.place||{})[hid]||0)]).filter(x=>x[1]>0); }
   let s=jLoad(kind,part); if(!s){ s={note:"",nonce:nonce(),seen:(had&&had.id)||""}; jInit(kind,part,s,info); jSave(kind,part,s); }
   const draw=()=>{ $("#main").innerHTML=jHead(kind,part,info)+jBody(kind,part,s,info)+`
     <div class="card"><label>${T("Note (optional)","Nota","备注")}<input id="jnote" type="text" value="${esc(s.note||"")}"></label>
@@ -571,7 +748,7 @@ async function job(kind,part){
   const wire=()=>{
     $("#jnote").oninput=e=>{s.note=e.target.value;keep();};
     document.querySelectorAll("[data-ph]").forEach(i=>i.onchange=async()=>{ const f=i.files&&i.files[0]; if(!f)return; i.parentNode.firstChild.textContent="Processing…";
-      try{ JPH[i.dataset.ph]=await shrinkImg(f); }catch(e){ toast("That photo could not be read. Try again.",true); } draw(); });
+      try{ JPH[i.dataset.ph]=await shrinkImg(f); PDB.put(PPRE+i.dataset.ph,JPH[i.dataset.ph]); }catch(e){ toast("That photo could not be read. Try again.",true); } draw(); });
     document.querySelectorAll("[data-f]").forEach(i=>{ const ev=i.type==="checkbox"?"onchange":"oninput"; i[ev]=()=>{ const [a,b,c]=i.dataset.f.split("|"); const o=c!=null?((s[a]=s[a]||{})[b]=s[a][b]||{}):(s[a]=s[a]||{}); o[c!=null?c:b]=i.type==="checkbox"?i.checked:i.value;
       if(i.dataset.redraw) draw(); else { const p=i.closest("[data-pill]"); if(p&&part==="eq") p.querySelector(".tp").innerHTML=eqP(info.conf.equipment.find(e=>e.id===b),s.equip[b],info); keep(); } }; });
     document.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>{ const [k,f,n]=btn.dataset.step.split("~"), r=(k.startsWith("ev")&&!k.includes("|"))?s.ev[+k.slice(2)]:s.rows[k]; r[f]=String(Math.max(0,(+r[f]||0)+(+n))); draw(); keep(); });
@@ -581,16 +758,17 @@ async function job(kind,part){
     document.querySelectorAll("[data-evrm]").forEach(btn=>btn.onclick=()=>{ s.ev.splice(+btn.dataset.evrm,1); draw(); keep(); });
     document.querySelectorAll("[data-evn]").forEach(i=>i.oninput=()=>{ s.ev[+i.dataset.evn].name=i.value; keep(); });
     document.querySelectorAll("[data-evc]").forEach(i=>i.onchange=()=>{ s.ev[+i.dataset.evc].colour=i.value; keep(); });
+    document.querySelectorAll("[data-same]").forEach(btn=>btn.onclick=()=>{ s.same=btn.dataset.same==="1"; draw(); keep(); });
     $("#jsend").onclick=()=>send(false);
   };
   const send=async(replace)=>{ const b=$("#jsend"); if(jMissing(kind,part,s,info).length) return;
     const d=Object.assign({date:info.today,nonce:s.nonce,note:s.note||"",seen:s.seen||""},jPayload(kind,part,s,info)); if(replace) d.replace=true;
     b.disabled=true; b.textContent="Sending… keep this page open";
-    try{ await save("hqSubmitPart",kind,part,d); localStorage.removeItem(jKey(kind,part)); Object.keys(JPH).forEach(k=>delete JPH[k]); JINFO=null;
-      toast(JPART[kind][part][0]+" sent. Thank you!"); location.hash="#today"; }
+    try{ await save("hqSubmitPart",kind,part,d); localStorage.removeItem(jKey(kind,part)); Object.keys(JPH).filter(k=>ownPh(kind,part,k)).forEach(k=>{ delete JPH[k]; PDB.del(PPRE+k); }); JINFO=null;
+      toast(JPART[kind][part][0]+" sent. Thank you!"); location.hash="#"+jobHome(part); }
     catch(e){ b.disabled=false; b.textContent="Send"; const m=/^ALREADY\|([^|]*)\|(.*)$/.exec(e.message||"");
       if(m){ const c=await ask(`${m[1]||"Someone"} already sent this at ${tm(m[2])} while you were doing it. What should happen?`,"Send mine instead (replace theirs)","Keep theirs, don't send mine");
-        if(c===1) return send(true); localStorage.removeItem(jKey(kind,part)); JINFO=null; location.hash="#today"; return; }
+        if(c===1) return send(true); localStorage.removeItem(jKey(kind,part)); JINFO=null; location.hash="#"+jobHome(part); return; }
       if(e.message!=="signin") toast(e.message,true); } };
   draw();
 }
@@ -601,7 +779,7 @@ function jInit(kind,part,s,info){
     const add=(pid,c,v)=>{ const k=pid+"|"+c; if(!s.rows[k]){ s.rows[k]=v; s.order.push(k);} };
     if(part==="display"){ const r=info.day.opening&&info.day.opening.display;
       if(r){ (r.counts||[]).forEach(l=>add(l.productId,l.colour,{w:l.w?String(l.w):"",q:String(l.qty)})); s.ev=(r.events||[]).map(e=>({name:e.name,colour:e.colour||"",q:String(e.qty)})); }
-      else (info.stock||[]).forEach(l=>add(l.productId,l.colour,{w:"",q:String(l.qty)})); }
+      else { (info.stock||[]).forEach(l=>add(l.productId,l.colour,{w:"",q:String(l.qty)})); (info.hqNew||[]).forEach(([id,q])=>add(id,COLS[dwk(info.today)][0],{w:"",q:String(q)})); } }
     else { const r=info.day.closing&&info.day.closing.count, ex=info.expClose||{lines:[],events:[]};
       (ex.lines||[]).forEach(l=>add(l.productId,l.colour,{w:"",b:""}));
       if(r){ (r.lines||[]).forEach(l=>{ add(l.productId,l.colour,{w:"",b:""}); s.rows[l.productId+"|"+l.colour]={w:l.w?String(l.w):"",b:l.b?String(l.b):""}; }); s.ev=(r.events||[]).map(e=>({name:e.name,colour:e.colour||"",w:e.w?String(e.w):"",b:e.b?String(e.b):""})); }
@@ -611,8 +789,13 @@ function jInit(kind,part,s,info){
 const tNum=(e,x)=>{ const t=String((x||{}).t||"").replace(",","."); if(t===""||!isFinite(+t)) return null; return (e.type==="freezer"?-1:1)*Math.abs(+t); };
 const catchOf=(e,info)=>((info.pts||{}).catchMargin?+e.max+(e.type==="freezer"?6:3):+e.max);
 const eqP=(e,x,info)=>{ const v=tNum(e,x); return v==null?"":v>catchOf(e,info)?`<span class="pill bad">${v}°C too warm · tell the supervisor</span>`:v>+e.max?`<span class="pill warn">${v}°C warm · check the door</span>`:`<span class="pill ok">${v}°C ✓</span>`; };
+/* which photo keys belong to one report part (so sending one part never wipes another part's photos) */
+const ownPh=(kind,part,k)=>({eq:/^(op|cl)_eq_/,lists:/^cl_l[td]/,deliveries:/^op_do_/,display:/^op_(display|waste)$/,count:/^cl_(display|waste)$/}[part]||/^$/).test(k)&&k.startsWith(kind==="opening"?"op_":"cl_");
 const pk=(kind,k)=>(kind==="opening"?"op_":"cl_")+k;
 const ph=k=>JPH[k];
+const addCake=info=>`<h3>Add a cake not listed</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><select id="addp"><option value="">Choose cake…</option>${((info.products)||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
+      <select id="addc">${COLS.map(c=>`<option value="${c[0]}" ${c[0]===COLS[dwk(info.today)][0]?"selected":""}>${c[0]}</option>`).join("")}</select></div>
+    <button type="button" class="ghost" data-addc="1" style="width:100%">+ Add</button>`;
 function jBody(kind,part,s,info){
   if(part==="eq") return info.conf.equipment.map(e=>{ const x=s.equip[e.id]||{}; return `<div class="card" data-pill>
     <div class="row" style="border:0;padding-top:0"><div class="n"><b style="font:700 21px/1.1 var(--display)">${esc(e.name)}</b><div class="sub">${e.type==="freezer"?"Freezer":"Fridge"} · max ${esc(e.max)}°C${e.type==="freezer"?" · type the number, minus is added":""}</div></div></div>
@@ -620,7 +803,7 @@ function jBody(kind,part,s,info){
     <div class="tp" style="margin:-4px 0 10px">${eqP(e,x,info)}</div>
     <label class="chk"><input type="checkbox" data-f="equip|${esc(e.id)}|door" ${x.door?"checked":""}><span>${T("Door closed properly","Pintu tertutup rapat","门已关好")}</span></label>
     ${phBox(pk(kind,"eq_"+e.id),"Photo of the thermometer","")}</div>`; }).join("")||`<div class="card"><p class="sub">No fridges or freezers set up.</p></div>`;
-  if(part==="lists"){ const t=info.today, slots=[["cl_lt","Today · "+fmtD(t)+" · done","Tick or cross each item on the paper first.",3]].concat([1,2,3].map(i=>["cl_ld"+i+"_",fmtD(addDay(t,i))+(i===1?" · tomorrow":""),"Becomes the production plan for that day.",2]));
+  if(part==="lists"){ const t=info.today, slots=[["cl_lt","Today · "+fmtD(t)+" · done","Tick or cross each item on the paper first.",3]].concat([1,2,3].map(i=>["cl_ld"+i+"_",fmtD(addDay(t,i))+(i===1?" · tomorrow":" · only if you have it"),i===1?"Becomes tomorrow's production plan.":"Optional (Rules v2: tomorrow only).",2]));
     return slots.map(([k,title,hint,max])=>{ const n=[1,2,3].filter(j=>j<=max&&(j===1||ph(k+(j-1)))); return `<div class="card"><h2 style="font-size:21px">${esc(title)}</h2><div class="sub" style="margin-bottom:8px">${esc(hint)}</div>${n.map(j=>phBox(k+j,j===1?"The list":"More of the list","")).join("")}</div>`; }).join(""); }
   if(part==="deliveries"){ const outs=(info.dos||[]).filter(d=>!d.internal);
     return outs.length?outs.map(d=>`<div class="card"><div class="row" style="border:0;padding-top:0"><div class="n"><b style="font:700 21px/1.1 var(--display)">${esc(d.outlet)}</b><div class="sub">${esc(d.no||"")}</div></div>${d.checked?`<span class="pill ok">Colours ✓</span>`:`<a class="pill warn" href="#delivery" style="text-decoration:none">Check colours</a>`}</div>
@@ -628,6 +811,23 @@ function jBody(kind,part,s,info){
       ${s.later[d.id]?"":phBox("op_do_"+d.id,"Packed boxes with the DO attached","")}
       <label class="chk"><input type="checkbox" data-f="later|${esc(d.id)}" data-redraw="1" ${s.later[d.id]?"checked":""}><span>${T("Goes out later today (no photo yet)","Keluar lewat hari ini","今天稍后送出")}</span></label></div>`).join("")
       :`<div class="card"><p class="sub">No outlet deliveries today.</p></div>`; }
+  /* Rules v2 #2 (Alfred 20 Nov): no morning count. Morning = "Display same as last night?" Yes / No (fix). Only "No" opens the full count. */
+  if(part==="display"&&s.same!==false&&(info.stock||[]).length&&!(info.day.opening&&info.day.opening.display)){
+    const L=info.stock||[], n=L.reduce((a,l)=>a+(+l.qty||0),0);
+    if(s.same!==true) return `<div class="card"><h2 style="font-size:22px">${T("Are last night's cakes still there?","Kek semalam masih ada?","昨晚的蛋糕都还在吗？")}</h2>
+      <div class="sub">Last night's closing count: ${n} cakes. If none were moved, sold or thrown away since, tap Yes. Today's new cakes come next.</div>
+      <p><button type="button" data-same="1" style="width:100%">${T("Yes, all still there","Ya, semua ada","是，都在")}</button></p>
+      <p><button type="button" class="ghost" data-same="0" style="width:100%">${T("No, something changed (count again)","Tidak, kira semula","不一样，重新盘点")}</button></p></div>`;
+    const old=new Set(L.map(l=>l.productId+"|"+l.colour)), nw=s.order.filter(k=>!old.has(k));
+    return `<div class="card"><details><summary style="cursor:pointer;font:700 22px/1.1 var(--display)">✓ ${T("From last night · "+n+" cakes","Dari semalam","昨晚剩下的")}</summary>
+      ${L.map(l=>`<div class="row"><div class="n"><i class="dt" style="background:${colHex(l.colour)}"></i>${esc(jProd(l.productId).name)} <span class="sub">· ${esc(cap(l.colour))} · made ${colDay(l.colour)}</span></div><b>${l.qty}</b></div>`).join("")}</details>
+      <p style="margin:12px 0 0"><button type="button" class="ghost" data-same="0" style="width:100%">${T("Something changed? Count again","Ada perubahan? Kira semula","有变化？重新盘点")}</button></p></div>
+      <div class="card"><h2 style="font-size:22px">${T("New cakes put on the display today","Kek baru di paparan hari ini","今天新上展示柜的蛋糕")}</h2>
+      <div class="sub">${T("The numbers are a guess from the prep list. Change them to what you really put on the display.","Nombor ini cadangan sahaja. Tukar kepada jumlah sebenar.","数量是按备料单估算的，请改成实际数量。")}</div>
+      ${nw.map(k=>{ const [pid,c]=k.split("|"); return `<div class="cnt"><div class="row" style="border:0;padding:0"><div class="n"><b>${esc(jProd(pid).name)}</b><div class="sub"><i class="dt" style="background:${colHex(c)}"></i>${esc(cap(c))} · made ${colDay(c)}</div></div>
+        <div class="stp" style="grid-template-columns:44px 60px 44px;margin:0"><button type="button" class="ghost" data-step="${esc(k)}~q~-1" aria-label="minus">−</button><input data-num="${esc(k)}~q" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(s.rows[k].q||"")}" aria-label="${esc(jProd(pid).name)}"><button type="button" class="ghost" data-step="${esc(k)}~q~1" aria-label="plus">+</button></div></div></div>`; }).join("")||`<p class="sub">No new cakes on the prep list for HQ. Add any below.</p>`}
+      ${addCake(info)}</div>
+      <div class="card">${phBox("op_display","HQ display chiller now","All the cakes on the display.")}</div>`; }
   /* display (opening) / count (closing) */
   const open=part==="display", F=open?[["w","Wastage","Buang · 报废"],["q","Available","Ada · 现有"]]:[["w","Waste","Buang · 报废"],["b","Left","Baki · 剩余"]];
   const step=(k,f,v)=>`<div class="stp"><button type="button" class="ghost" data-step="${esc(k)}~${f}~-1" aria-label="minus">−</button><input data-num="${esc(k)}~${f}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(v||"")}"><button type="button" class="ghost" data-step="${esc(k)}~${f}~1" aria-label="plus">+</button></div>`;
@@ -637,9 +837,7 @@ function jBody(kind,part,s,info){
     ${s.order.map(k=>{ const [pid,c]=k.split("|"), r=s.rows[k], pr=jProd(pid), a=ageOfC(c,info.today), l=+pr.shelfDays||3;
       return `<div class="cnt"><div class="n"><b>${esc(pr.name)}</b><div class="sub"><i class="dt" style="background:${colHex(c)}"></i>${esc(c)} · made ${colDay(c)}${!open&&ex[k]!=null?` · ${ex[k]} this morning`:""}${a>=l?` <span class="pill bad">past shelf life</span>`:a===l-1?` <span class="pill warn">last day</span>`:""}</div></div>
         <div class="two">${F.map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step(k,f,r[f])}</div>`).join("")}</div></div>`; }).join("")||`<p class="sub">No cakes on record. Add what you have below.</p>`}
-    <h3>Add a cake not listed</h3><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><select id="addp"><option value="">Choose cake…</option>${((info.products)||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
-      <select id="addc">${COLS.map(c=>`<option value="${c[0]}" ${c[0]===COLS[dwk(info.today)][0]?"selected":""}>${c[0]}</option>`).join("")}</select></div>
-    <button type="button" class="ghost" data-addc="1" style="width:100%">+ Add</button>
+    ${addCake(info)}
     <h3>Event and other items</h3>${s.ev.map((x,i)=>`<div class="cnt"><div style="display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center"><input data-evn="${i}" value="${esc(x.name)}" placeholder="e.g. Wedding tart" style="margin:0"><select data-evc="${i}" style="margin:0"><option value="">No dot</option>${COLS.map(c=>`<option ${x.colour===c[0]?"selected":""}>${c[0]}</option>`).join("")}</select><button type="button" class="ghost" data-evrm="${i}" aria-label="Remove" style="min-height:44px;padding:0">✕</button></div>
       <div class="two">${(open?[["q","Qty","Kuantiti · 数量"]]:F).map(([f,en,ms])=>`<div><div class="sub" style="text-align:center">${en} · ${ms}</div>${step("ev"+i,f,x[f])}</div>`).join("")}</div></div>`).join("")}
     <button type="button" class="ghost" data-evadd="1" style="width:100%">+ Add an item</button></div>
@@ -647,9 +845,11 @@ function jBody(kind,part,s,info){
 }
 function jMissing(kind,part,s,info){ const m=[];
   if(part==="eq") info.conf.equipment.forEach(e=>{ const x=s.equip[e.id]||{}; if(tNum(e,x)==null) m.push(e.name+" temperature"); if(!x.door) m.push(e.name+" door"); if(!ph(pk(kind,"eq_"+e.id))) m.push(e.name+" photo"); });
-  if(part==="lists"){ if(!ph("cl_lt1")) m.push("today's list photo"); [1,2,3].forEach(i=>{ if(!ph("cl_ld"+i+"_1")) m.push(fmtD(addDay(info.today,i))+" list photo"); }); }
+  if(part==="lists"){ if(!ph("cl_lt1")) m.push("today's list photo"); if(!ph("cl_ld1_1")) m.push("tomorrow's list photo"); }
   if(part==="deliveries") (info.dos||[]).filter(d=>!d.internal).forEach(d=>{ if(!s.later[d.id]&&!ph("op_do_"+d.id)) m.push(d.outlet+" delivery photo"); });
-  if(part==="display"){ const any=Object.values(s.rows).some(x=>+x.q>0||+x.w>0)||s.ev.some(x=>x.name.trim()&&+x.q>0); if(any&&!ph("op_display")) m.push("HQ display photo"); }
+  if(part==="display"&&s.same===undefined&&(info.stock||[]).length&&!(info.day.opening&&info.day.opening.display)) m.push("your answer: same as last night?");
+  else if(part==="display"&&s.same===true){ if(!ph("op_display")) m.push("HQ display photo"); }
+  else if(part==="display"){ const any=Object.values(s.rows).some(x=>+x.q>0||+x.w>0)||s.ev.some(x=>x.name.trim()&&+x.q>0); if(any&&!ph("op_display")) m.push("HQ display photo"); }
   if(part==="count"){ if(!ph("cl_display")) m.push("HQ display photo"); const w=Object.values(s.rows).some(x=>+x.w>0)||s.ev.some(x=>+x.w>0); if(w&&!ph("cl_waste")) m.push("waste photo"); }
   return m; }
 function jPayload(kind,part,s,info){ const d={};
@@ -663,15 +863,30 @@ function jPayload(kind,part,s,info){ const d={};
   return d; }
 
 
+/* who is signed in (office or not): decides the Bills tab. The last answer is used at once, then checked again. */
+async function meLoad(cur){ const c=cached("me",{}); if(c&&!ME) ME=c;
+  try{ const m=await api("me",{}), was=!!(ME&&ME.office); ME=m; if(was!==!!m.office) navDraw(cur); if(!m.office&&location.hash==="#bills") location.hash="#prep"; }catch(e){} }
+function account(){ const n=(session()||{}).name||"";
+  const w=sheet(`<h2>${T("Signed in as "+n,"Log masuk sebagai "+n,"已登录 "+n)}</h2>
+    <p><button id="out" style="width:100%">${T("Sign out","Log keluar","退出登录")}</button></p>
+    <p><a class="btn ghost" href="${OLD}" style="width:100%">${T("Open the previous app","Buka aplikasi lama","打开旧版应用")}</a></p>`);
+  w.querySelector("#out").onclick=()=>{ w.remove(); ME=null; localStorage.removeItem(KT);localStorage.removeItem(K);sessionStorage.removeItem(K);Object.keys(localStorage).filter(k=>k.startsWith(KC)).forEach(k=>localStorage.removeItem(k));signin(); }; }
 async function route(){
   if(!session())return signin();
-  const [p,...rest]=(location.hash.slice(1)||"today").split("/");
-  navDraw(["recipes","calendar","bills"].includes(p)?"more":p==="job"?"today":p);
+  let [p,...rest]=(location.hash.slice(1)||"prep").split("/");
+  if(!SHOW.has(p)||(p==="job"&&!SHOWJOB.has(rest[0]+"/"+rest[1]))){ history.replaceState(null,"","#prep"); p="prep"; rest=[]; }
+  if(!ME) ME=cached("me",{});
+  const cur=p==="job"?jobHome(rest[1]):["recipes","calendar"].includes(p)?"more":p;
+  navDraw(cur); meLoad(cur);
+  const ac=$("#acct"); ac.hidden=false; ac.textContent=first((session()||{}).name).slice(0,1)||"?"; ac.onclick=account;
   if(!CAT){CAT=cached("catalog",{}); api("catalog",{}).then(c=>{CAT=c;}).catch(()=>{});}
-  const go={today,prep,delivery,outlets:()=>outlets(rest[0],rest[1]),more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||today;
+  const go={today,prep,delivery,hq,outlets:()=>outlets(rest[0],rest[1]),more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],rest[1]&&decodeURIComponent(rest[1]),rest[2]),calendar,bills}[p]||prep;
   $("#who").textContent=whoLine(); window.scrollTo(0,0); go();
 }
 addEventListener("hashchange",route);
+/* reopening the app (phone unlocked, tab switched back) shows fresh numbers; job forms are left alone so nothing typed is lost */
+let hidAt=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){hidAt=Date.now();return;} if(Date.now()-hidAt>60000&&!/^#job\//.test(location.hash)&&!document.querySelector("input:focus,#mread,#msend,#cks,#dls,#wvs")) route(); });
 route();
 </script>
+<script src="assist.js" defer onerror="this.remove()"></script>
 </body></html>
