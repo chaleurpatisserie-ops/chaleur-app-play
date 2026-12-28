@@ -31,7 +31,7 @@ body.caPad main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 #caP .fix{border-color:var(--gold-sh);box-shadow:0 3px 0 var(--gold)}#caP .fix h3{font:700 20px/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 6px}
 #caP .fix .bt{display:grid;gap:10px;margin-top:12px}#caP .fix button{width:100%}
 #caP .pb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;justify-content:flex-start;background:var(--warn-bg);color:#5a3a06;border-radius:14px;box-shadow:none;font-weight:500;font-size:15px;line-height:1.35;padding:11px 12px;margin:8px 0;flex-wrap:nowrap}
-#caP .pb.bad{background:var(--bad-bg);color:#5e140c}#caP .pb span{flex:1;min-width:0}#caP .pb b .t3{text-align:right}#caP .pb b{flex:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#caP .pb.bad{background:var(--bad-bg);color:#5e140c}#caP .pb span{flex:1;min-width:0}#caP .pb b .t3{text-align:right}#caP .pb span .t3{text-align:left}#caP .pb b{flex:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #caP div.pb button{min-height:44px;padding:0 12px;font-size:14px;flex:none}
 #caP .qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#caP .qs button{min-height:44px;font-size:14px;font-weight:500;padding:6px 14px;box-shadow:none}
 #caP .bar{background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -68,11 +68,12 @@ function hello(){
   const p=(ST&&ST.problems)||[], qs=ST&&ST.office?["What needs me today?","Are last week's bills done?","Which orders are not delivered?"]:["What is not done yet today?","Kenapa kena buat banyak hari ini?","送货单怎么改？"];
   return `<div class="card"><h2>${t3("What is the problem?","Apa masalahnya?","有什么问题？")}</h2>
     <div class="sub">Ask in English, Malay or Chinese. I check the app's live data and help you fix it.</div>
-    ${startErr?`<p class="err">${h(startErr)}</p>`:!ST?'<div class="skel"></div><div class="skel"></div>':p.length?`<h3>Open now · Belum selesai · 未完成</h3>${p.map((x,i)=>x.caseId?`<div class="pb bad"><span>${h(x.text)}</span><button type="button" data-solve="${h(x.caseId)}">${t3("Solved","Selesai","已解决")}</button></div>`:`<button type="button" class="pb ${x.bad?"bad":""}" data-p="${i}"><span>${h(x.text)}</span><b>${t3("Fix","Baiki","解决")}</b></button>`).join("")}`:`<p>${t3("Nothing is waiting.","Tiada yang tertunggak.","没有待处理的事。")}</p>`}
+    ${startErr?`<p class="err">${h(startErr)}</p>`:!ST?'<div class="skel"></div><div class="skel"></div>':p.length?`<h3>Open now · Belum selesai · 未完成</h3>${p.map((x,i)=>x.caseId?`<div class="pb bad"><span>${h(x.text)}</span><button type="button" data-solve="${h(x.caseId)}">${t3("Solved","Selesai","已解决")}</button></div>`:`<button type="button" class="pb ${x.bad?"bad":""}" data-p="${i}"><span>${h(x.text)}${x.tr?`<span class="t3">${h(x.tr)}</span>`:""}</span><b>${t3("Fix","Baiki","解决")}</b></button>`).join("")}`:`<p>${t3("Nothing is waiting.","Tiada yang tertunggak.","没有待处理的事。")}</p>`}
     <div class="qs">${qs.map(q=>`<button type="button" class="ghost" data-q="${h(q)}">${h(q)}</button>`).join("")}</div></div>`;
 }
+const TR=[[/^Mark delivered/,"Tanda sudah hantar · 标记已送达"],[/^Save colour check/,"Simpan semakan warna · 保存颜色核对"],[/^Send .* to Bukku/,"Hantar ke Bukku · 发送到 Bukku"],[/bill now$/,"Buat bil sekarang · 现在开账单"]];
 function cardHtml(x,i){ const c=x.c, done=x.st;
-  return `<div class="card fix"><h3>${h(c.title)}</h3>${c.lines.map(l=>`<div class="sub">${h(l)}</div>`).join("")}
+  return `<div class="card fix"><h3>${h(c.title)}</h3>${(TR.find(r=>r[0].test(c.title))||[])[1]?`<div class="sub">${h(TR.find(r=>r[0].test(c.title))[1])}</div>`:""}${c.lines.map(l=>`<div class="sub">${h(l)}</div>`).join("")}
     ${done==="saving"?`<p class="wait" style="margin:12px 0 0">Saving…</p>`:done?`<p style="margin:12px 0 0"><span class="pill ${done==="done"?"ok":done==="no"?"":"bad"}">${done==="done"?"Saved · Disimpan · 已保存":done==="no"?"Not saved · Tidak disimpan · 未保存":"Did not save · Gagal · 保存失败"}</span>${x.msg?` ${h(x.msg)}`:""}</p>`
     :`<div class="bt"><button type="button" data-y="${i}">${t3(c.yes,"Ya","是")}</button><button type="button" class="ghost" data-n="${i}">${t3(c.no,"Tidak","不是")}</button></div>`}</div>`; }
 function draw(){ if(!P)return;
@@ -107,7 +108,7 @@ async function tap(i,yes){ const x=items[i]; if(!x||x.st||busy) return;
   busy=true; x.st="saving"; draw(); let taken=false;
   try{ const s=session(); if(!s) throw new Error("signin"); const d=await post("confirm",{id:x.c.id}); taken=true;
     const r=await soonOr(gas(d.fn,[s.t,...d.args]),90000); x.st="done"; x.msg=(r&&r.msg)||""; }
-  catch(e){ x.st="failed"; x.msg=taken&&/^slow$|fetch|network|load failed|JSON/i.test(e.message||"")?"No answer from the server. Check the screen before you try again. · Tiada jawapan. Semak skrin dahulu sebelum cuba lagi. · 服务器没有回应，再试之前请先查看页面。":say(e); }
+  catch(e){ x.st="failed"; x.msg=taken&&/^slow$|fetch|network|load failed|JSON|no signal|too long/i.test(e.message||"")?"No answer from the server. Check the screen before you try again. · Tiada jawapan. Semak skrin dahulu sebelum cuba lagi. · 服务器没有回应，再试之前请先查看页面。":say(e); }
   if(taken) await post("result",{id:x.c.id,ok:x.st==="done",msg:x.msg}).catch(()=>{});
   busy=false; keep(); draw(); scroll();
   if(x.st==="done"){ refresh(); start(true); if(/colour check/i.test(x.c.title)) send("The colour check is saved. What is next for this order?"); }
