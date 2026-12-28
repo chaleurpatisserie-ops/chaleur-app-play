@@ -3,7 +3,8 @@
    the person's own sign-in through the same Apps Script functions as the normal screens (gas() in v3.html). */
 (function(){
 "use strict";
-const URL_="https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/ca-assist", K="ca3.assist", NAME="Ask";
+const C3=window.CA3||{}, SRV=C3.s||"play"; /* v3.html says which site this is: play or live */
+const URL_=(C3.fnBase||"https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/").replace(/\/*$/,"/")+"ca-assist", K="ca3.assist"+(SRV==="play"?"":"."+SRV), NAME="Ask";
 if(typeof session!=="function"||typeof ticket!=="function"||typeof gas!=="function") return; /* not inside v3 */
 const h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t3=(en,ms,zh)=>`${h(en)}<span class="t3">${h(ms)} · ${h(zh)}</span>`;
@@ -46,12 +47,14 @@ const LOG=()=>P.querySelector(".log .in"), scroll=()=>{const l=P.querySelector("
 const keep=()=>{try{sessionStorage.setItem(K,JSON.stringify({who,chat,at:Date.now(),items:items.slice(-40)}))}catch(e){}};
 function recall(){ const s=session()||{}; who=String(s.name||""); try{const v=JSON.parse(sessionStorage.getItem(K)||"null"); if(v&&v.who===who&&Date.now()-v.at<12*3600e3){chat=v.chat;items=v.items||[];return;}}catch(e){} chat=uid(); items=[]; }
 
+/* give up on an answer that takes too long, so the person is never left waiting */
+const soonOr=(p,ms,stop)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>{no(new Error("slow"));if(stop)stop();},ms);})]).finally(()=>clearTimeout(t));};
 async function post(fn,a,again){
-  const r=await fetch(URL_,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:"play",fn,a:a||{},t:await ticket(!!again)})});
+  const t=await soonOr(ticket(!!again),45000), ac=new AbortController(), r=await soonOr(fetch(URL_,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({s:SRV,fn,a:a||{},t})}),25000,()=>ac.abort());
   if((r.headers.get("content-type")||"").includes("ndjson")) return r;
   const j=await r.json(); if(!j.ok){ if(/sign in/i.test(j.error||"")&&!again) return post(fn,a,true); throw new Error(j.error||"Error"); } return j.data;
 }
-const say=e=>e&&e.message==="signin"?"Please sign in first.":/fetch|network|load failed/i.test(e&&e.message||"")?"No internet right now. Please try again.":(e&&e.message)||"Please try again.";
+const say=e=>e&&e.message==="signin"?"Please sign in first. · Sila log masuk dahulu. · 请先登录。":e&&e.message==="slow"?"The assistant is slow right now. Nothing was saved. Try again, or use the normal screens. · Pembantu lambat sekarang. Tiada apa disimpan. Cuba lagi. · 助手现在很慢，没有保存任何内容。请再试一次。":/fetch|network|load failed/i.test(e&&e.message||"")?"No internet right now. · Tiada internet sekarang. · 现在没有网络。":(e&&e.message)||"Please try again.";
 
 /* plain text → safe HTML: **bold**, [link](#screen), numbered and dashed lines */
 const OK_GO=/^#(prep|delivery|hq|bills|outlets(\/[a-z]{2,6}(\/\d{4}-\d\d-\d\d)?)?|job\/(opening\/(eq|display|deliveries)|closing\/(eq|count)))$/;
@@ -73,7 +76,7 @@ function cardHtml(x,i){ const c=x.c, done=x.st;
     ${done==="saving"?`<p class="wait" style="margin:12px 0 0">Saving…</p>`:done?`<p style="margin:12px 0 0"><span class="pill ${done==="done"?"ok":done==="no"?"":"bad"}">${done==="done"?"Saved · Disimpan · 已保存":done==="no"?"Not saved · Tidak disimpan · 未保存":"Did not save · Gagal · 保存失败"}</span>${x.msg?` ${h(x.msg)}`:""}</p>`
     :`<div class="bt"><button type="button" data-y="${i}">${t3(c.yes,"Ya","是")}</button><button type="button" class="ghost" data-n="${i}">${t3(c.no,"Tidak","不是")}</button></div>`}</div>`; }
 function draw(){ if(!P)return;
-  LOG().innerHTML=hello()+items.map((x,i)=>x.k==="q"?`<div class="me">${h(x.t)}</div>`:x.k==="a"?(x.t?`<div class="ai">${md(x.t)}</div>`:""):x.k==="e"?`<div class="ai"><p class="err" style="margin:0">${h(x.t)}</p></div>`:x.k==="w"?`<div class="wait">${h(x.t)}</div>`:cardHtml(x,i)).join("");
+  LOG().innerHTML=hello()+items.map((x,i)=>x.k==="q"?`<div class="me">${h(x.t)}</div>`:x.k==="a"?(x.t?`<div class="ai">${md(x.t)}</div>`:""):x.k==="e"?`<div class="ai"><p class="err" style="margin:0">${h(x.t)}</p>${x.q&&i===items.length-1?`<p style="margin:10px 0 0"><button type="button" class="ghost" data-q="${h(x.q)}">${t3("Try again","Cuba lagi","再试一次")}</button></p>`:""}</div>`:x.k==="w"?`<div class="wait">${h(x.t)}</div>`:cardHtml(x,i)).join("");
   P.querySelector("#caS").disabled=busy; P.querySelector("#caN").hidden=!items.length; }
 
 async function start(force){ if(!force&&ST&&Date.now()-stAt<120000) return; const me=who;
@@ -91,9 +94,9 @@ async function send(q){ q=String(q||"").trim(); if(!q||busy) return; busy=true;
       else if(x.s){ w.t=x.s; }
       else if(x.card){ items.splice(wi(),0,{k:"c",c:x.card}); cur=null; }
       else if(x.error) throw new Error(x.error); else if(x.end) ended=true; };
-    for(;;){ const {done,value}=await rd.read(); buf+=dec.decode(value||new Uint8Array(),{stream:!done}); let i; while((i=buf.indexOf("\n"))>=0){ line(buf.slice(0,i)); buf=buf.slice(i+1); } paintSoon(paint); if(done) break; }
+    for(;;){ const {done,value}=await soonOr(rd.read(),75000,()=>rd.cancel().catch(()=>{})); buf+=dec.decode(value||new Uint8Array(),{stream:!done}); let i; while((i=buf.indexOf("\n"))>=0){ line(buf.slice(0,i)); buf=buf.slice(i+1); } paintSoon(paint); if(done) break; }
     if(!ended) throw new Error("The answer was cut off. Please ask again.");
-  }catch(e){ items.push({k:"e",t:say(e)}); }
+  }catch(e){ items.push({k:"e",t:say(e),q}); }
   const i=items.indexOf(w); if(i>=0) items.splice(i,1); busy=false; keep(); draw(); scroll();
 }
 let pt=0; function paintSoon(f){ if(pt) return; pt=requestAnimationFrame(()=>{pt=0; if(busy) f();}); }
@@ -103,8 +106,8 @@ async function tap(i,yes){ const x=items[i]; if(!x||x.st||busy) return;
   if(!yes){ x.st="no"; keep(); draw(); post("confirm",{id:x.c.id,no:true}).catch(()=>{}); return; }
   busy=true; x.st="saving"; draw(); let taken=false;
   try{ const s=session(); if(!s) throw new Error("signin"); const d=await post("confirm",{id:x.c.id}); taken=true;
-    const r=await gas(d.fn,[s.t,...d.args]); x.st="done"; x.msg=(r&&r.msg)||""; }
-  catch(e){ x.st="failed"; x.msg=taken&&/fetch|network|load failed|JSON/i.test(e.message||"")?"The answer from the server did not arrive. Check the screen before you try again.":say(e); }
+    const r=await soonOr(gas(d.fn,[s.t,...d.args]),90000); x.st="done"; x.msg=(r&&r.msg)||""; }
+  catch(e){ x.st="failed"; x.msg=taken&&/^slow$|fetch|network|load failed|JSON/i.test(e.message||"")?"No answer from the server. Check the screen before you try again. · Tiada jawapan. Semak skrin dahulu sebelum cuba lagi. · 服务器没有回应，再试之前请先查看页面。":say(e); }
   if(taken) await post("result",{id:x.c.id,ok:x.st==="done",msg:x.msg}).catch(()=>{});
   busy=false; keep(); draw(); scroll();
   if(x.st==="done"){ refresh(); start(true); if(/colour check/i.test(x.c.title)) send("The colour check is saved. What is next for this order?"); }
@@ -129,7 +132,7 @@ function build(){ P=document.createElement("div"); P.id="caP"; P.hidden=true; P.
     if(d.solve){ b.disabled=true; try{ await post("solve",{id:d.solve}); await start(true); }catch(x){ b.disabled=false; b.textContent="Try again"; } } });
 }
 /* the phone's Back button closes the panel instead of leaving the screen */
-function show(){ if(!P) build(); if((session()||{}).name!==who||!chat){ ST=null; recall(); } P.hidden=false; document.body.style.overflow="hidden"; draw(); if(items.length) scroll(); start(); history.pushState({ca:1},""); if(matchMedia("(hover:hover)").matches) P.querySelector("#caT").focus(); else P.querySelector("#caX").focus(); }
+function show(){ if(!P) build(); if(!P.hidden) return; if((session()||{}).name!==who||!chat){ ST=null; recall(); } P.hidden=false; document.body.style.overflow="hidden"; draw(); if(items.length) scroll(); start(); history.pushState({ca:1},""); if(matchMedia("(hover:hover)").matches) P.querySelector("#caT").focus(); else P.querySelector("#caX").focus(); }
 function shut(){ if(!P||P.hidden) return; P.hidden=true; document.body.style.overflow=""; if(B&&!B.hidden) B.focus(); }
 function hide(link){ if(!P||P.hidden) return; shut(); if(!link&&history.state&&history.state.ca) history.back(); }
 addEventListener("popstate",()=>shut());
