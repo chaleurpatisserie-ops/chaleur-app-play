@@ -10,7 +10,8 @@ const h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 const t3=(en,ms,zh)=>`${h(en)}<span class="t3">${h(ms)} · ${h(zh)}</span>`;
 const uid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
 const css=document.createElement("style"); css.textContent=`
-#caB{position:fixed;right:max(14px,calc(50vw - 266px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:14;min-height:0;height:52px;padding:0 18px 0 14px;border-radius:26px;gap:8px;flex-wrap:nowrap;font-size:16px;box-shadow:0 4px 0 var(--acc-sh),0 10px 22px -8px rgba(43,27,30,.5)}
+#caB{position:fixed;right:max(14px,calc(50vw - 266px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:14;min-height:0;height:52px;padding:0 18px 0 14px;border-radius:26px;gap:8px;flex-wrap:nowrap;font-size:16px;box-shadow:0 8px 20px -8px rgba(43,27,30,.5)}
+@media(min-width:900px){#caB{right:max(24px,calc(50vw - 640px))}}
 #caB svg{width:24px;height:24px;flex:none}#caB i{position:absolute;top:-6px;right:-4px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--gold);color:#3a2408;font:700 13px/23px var(--body);text-align:center}
 #caB.sm{width:52px;padding:0}#caB.sm span{display:none}
 body.caPad main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
@@ -57,7 +58,7 @@ async function post(fn,a,again){
 const say=e=>e&&e.message==="signin"?"Please sign in first. · Sila log masuk dahulu. · 请先登录。":e&&e.message==="slow"?"The assistant is slow right now. Nothing was saved. Try again, or use the normal screens. · Pembantu lambat sekarang. Tiada apa disimpan. Cuba lagi. · 助手现在很慢，没有保存任何内容。请再试一次。":/fetch|network|load failed/i.test(e&&e.message||"")?"No internet right now. · Tiada internet sekarang. · 现在没有网络。":(e&&e.message)||"Please try again.";
 
 /* plain text → safe HTML: **bold**, [link](#screen), numbered and dashed lines */
-const OK_GO=/^#(prep|delivery|hq|bills|outlets(\/[a-z]{2,6}(\/\d{4}-\d\d-\d\d)?)?|job\/(opening\/(eq|display|deliveries)|closing\/(eq|count)))$/;
+const OK_GO=/^#(prep|recipes(\/[pc]\/[A-Za-z0-9-]{1,20}(\/[\d.]*)?)?|delivery|hq|bills|outlets(\/[a-z]{2,6}(\/\d{4}-\d\d-\d\d)?)?|job\/(opening\/(eq|display|deliveries)|closing\/(eq|count)))$/;
 const inl=s=>h(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((#[^)\s]+)\)/g,(m,a,b)=>OK_GO.test(b)?`<a href="${b}" data-go="1">${a}</a>`:a);
 function md(s){ let out="",list=""; const end=()=>{if(list){out+=`</${list}>`;list="";}};
   for(const ln of String(s).split("\n")){ const o=/^\s*(\d+)[.)]\s+(.*)/.exec(ln), u=/^\s*[-•]\s+(.*)/.exec(ln);
