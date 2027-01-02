@@ -129,7 +129,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input::-webkit
 "use strict";
 /* One page for both sites (28 Dec 2026): the live address uses the live server and its own saved keys; any other address is the playground.
    The live side stays closed on the server until Alfred says "go". */
-const VER="2027-01-02b";
+const VER="2027-01-02d";
 const LIVE=/^\/chaleur-app\//.test(location.pathname), ENV=LIVE?"live":"play";
 const GAS=LIVE?"https://script.google.com/macros/s/AKfycbyX_DH98Kfqa3SHKgM_XXCM7MIJaJokTbjuCq8Rcf6uueS7kSDy7wg2CmvXsOACtZfivw/exec":"https://script.google.com/macros/s/AKfycbxVo4z8kH9lX5GKEhvJtBXeH2EzLXOYpbgy_L8ORY3M7TwfSJmweCzs4XdzDTWetK063Q/exec";
 const FNB="https://wjmxczrwkmgvyjapwkqc.supabase.co/functions/v1/", FN=FNB+"ca";
@@ -627,7 +627,8 @@ function hq(){
       ${tl("closing","eq","lilac","temp",J.closeBy,"Fridges and freezers","Peti sejuk & beku","冰箱与冷冻柜")}
       ${tl("closing","count","lemon","count",J.closeBy,"Closing count","Kiraan tutup","打烊盘点")}</div></div></div>
     ${J.opening.some(x=>x.id==="display"&&!x.done)?`<p class="sub" style="text-align:center;margin:4px 8px">${T("The closing count is checked against the morning cakes, so send the morning one first.","Kiraan tutup disemak dengan kek pagi. Hantar kiraan pagi dahulu.","打烊盘点会与早上的蛋糕核对，请先提交早上的数量。")}</p>`:""}
-    <a class="tile" href="#remind">${ico("alert")}<div class="n"><b>${T("Remind the team","Ingatkan pasukan","提醒团队")}</b><div class="sub">${T("Who has not sent a report yet","Siapa belum hantar laporan","谁还没交报告")}</div></div><span class="go">›</span></a>`; }); }
+    <a class="tile" id="wnb" href="#hq" role="button" style="margin:0 0 12px">${ico("alert")}<div class="n"><b>${T("Waste now","Buang sekarang","现在报废")}</b><div class="sub">${T("A cake dropped or spoiled during the day? Record it here first.","Kek jatuh atau rosak siang hari? Rekod di sini dahulu.","白天掉落或变质的蛋糕？先在这里记录。")}</div><div class="sub" id="wnc" style="color:var(--accent);font-weight:600"></div></div><span class="go">+</span></a>
+    <a class="tile" href="#remind">${ico("alert")}<div class="n"><b>${T("Remind the team","Ingatkan pasukan","提醒团队")}</b><div class="sub">${T("Who has not sent a report yet","Siapa belum hantar laporan","谁还没交报告")}</div></div><span class="go">›</span></a>`; $("#wnb").onclick=e=>{ e.preventDefault(); wasteForm(); }; wnShow(); wnLoad().catch(()=>{}); }); }
 
 function outlets(pid,date){
   enter(S("Outlets","Kedai","门店")); const v=VT; if(!CAT){ $("#main").innerHTML=skel(); catP().then(()=>{ if(v===VT) outlets(pid,date); },e=>{ if(e.message==="signin") signin(); else if(v===VT) load("outlet",{},()=>{}); }); return; }
@@ -913,7 +914,7 @@ function jBody(kind,part,s,info){
   const cell=(k,f,v,L,nm)=>`<div><div class="sub" style="text-align:center">${LANG==="all"?`<b style="color:var(--ink)">${L[0]}</b><span class="t3">${L[1]} · ${L[2]}</span>`:esc(S(...L))}</div><div class="stp">${stepI(k,f,v,nm+" "+S(...L))}</div></div>`;
   const wn=Object.values(s.rows).reduce((a,x)=>a+(+x.w||0),0)+s.ev.reduce((a,x)=>a+(+x.w||0),0);
   const ex={}; ((info.expClose&&info.expClose.lines)||[]).forEach(l=>{ex[l.productId+"|"+l.colour]=l.qty;});
-  return `<div class="card"><div class="al" style="margin:0 0 6px">${open?T("Count every cake you have now, display included. Empty = 0.","Kira semua kek yang ada sekarang, termasuk di paparan. Kosong = 0.","盘点现有的所有蛋糕，包括展示柜。留空 = 0。"):T("Count what is left on the display, and what you threw away. Empty = 0.","Kira baki di paparan, dan yang dibuang. Kosong = 0.","盘点展示柜剩余的，和丢弃的。留空 = 0。")}</div>
+  return `<div class="card"><div class="al" style="margin:0 0 6px">${open?T("Count every cake you have now, display included. Empty = 0.","Kira semua kek yang ada sekarang, termasuk di paparan. Kosong = 0.","盘点现有的所有蛋糕，包括展示柜。留空 = 0。"):T("Count what is left on the display, and what you threw away. Empty = 0.","Kira baki di paparan, dan yang dibuang. Kosong = 0.","盘点展示柜剩余的，和丢弃的。留空 = 0。")}</div>${open?"":`<div id="wnn">${wasteNote(info.wasteNow||(WNC&&WNC.d===info.today?WNC.L:null))}</div>`}
     ${s.order.map(k=>{ const [pid,c]=k.split("|"), r=s.rows[k], pr=jProd(pid), a=ageOfC(c,info.today), l=+pr.shelfDays||3;
       return `<div class="cnt"><div class="n"><b>${esc(pr.name)}</b><div class="sub">${colLine(c)}${!open&&ex[k]!=null?` · ${S(ex[k]+" this morning",ex[k]+" pagi tadi","早上 "+ex[k]+" 个")}`:""}${a>=l?` <span class="pill bad">${S("past shelf life","tamat tempoh","已过期")}</span>`:a===l-1?` <span class="pill warn">${S("last day","hari terakhir","最后一天")}</span>`:""}</div></div>
         <div class="two">${F.map(([f,...L])=>cell(k,f,r[f],L,pr.name)).join("")}</div></div>`; }).join("")||`<p class="sub">${T("No cakes on record. Add what you have below.","Tiada rekod kek. Tambah di bawah.","没有蛋糕记录。请在下面添加。")}</p>`}
@@ -1162,7 +1163,7 @@ function remind(){ const v=enter(S("Remind","Ingatkan","提醒")); $("#main").in
       try{ const x=await save("remindNow",r.key); if(x&&x.ok){ toast(P("Reminder sent.","Peringatan dihantar.","提醒已发送。")); return remind(); } if(x&&x.text){ const w=sheet(`<h2>${T("Send the reminder","Hantar peringatan","发送提醒")}</h2><pre style="white-space:pre-wrap;font:500 15px/1.45 var(--body)">${esc(x.text)}</pre><div class="bts"><a class="btn w" id="rgo" target="_blank" rel="noopener" href="${esc(waUrl(x.text))}">${T("Open WhatsApp","Buka WhatsApp","打开 WhatsApp")}</a></div>`); w.id="rmw"; } else toast((x&&x.why)||P("Could not send.","Tidak dapat dihantar.","无法发送。"),true); }
       catch(e){ oops(e); } if(b.isConnected){ b.disabled=false; b.innerHTML=was; } }); },fail); }
 /* ---------- the menu: every function that is still used. Left out (not used for weeks, still in the previous app): spot audits, Grab packs, the cake
-   freezer list, waste-now, tasks given to one person. [name, what, link, who, search words] ---------- */
+   freezer list, tasks given to one person. [name, what, link, who, search words] ---------- */
 const ALL=[
  [["Print and send","Cetak dan hantar","打印与发送"],[
   [["Prep sheet","Senarai prep","备料单"],["Print it from Prep","Cetak dari Prep","在备料页打印"],"#prep",0],
@@ -1178,6 +1179,7 @@ const ALL=[
   [["To-do list of the day","Tugasan hari ini","今日待办"],["Team list, with Print","Senarai pasukan","团队清单"],"kitchen.html#today","kitchen kapprove todo"],
   [["Mise en place lists at closing","Senarai mise en place","打烊备料清单"],["Photos of the 4 lists","Gambar 4 senarai","四张清单照片"],"kitchen.html#closing","kitchen kapprove"],
   [["Past kitchen reports","Laporan dapur lama","过往厨房报告"],["Temperatures, counts, photos","Suhu, kiraan, gambar","温度、盘点、照片"],"kitchen.html#history","kitchen kapprove see_khist see_kitchen"],
+  [["Waste now","Buang sekarang","现在报废"],["A cake thrown away during the day, on HQ","Kek dibuang siang hari, di HQ","白天报废的蛋糕，在总部页"],"#hq",0],
   [["Taste check (QC)","Semakan rasa (QC)","试味检查 (QC)"],["Today's random cake","Kek rawak hari ini","今日抽查"],"@#qc","qc"],
   [["Ordering ingredients","Pesan bahan","订购材料"],["Order and send to the supplier","Pesan dan hantar kepada pembekal","下单并发给供应商"],"office.html#order","kitchen kapprove setup bills"],
   [["Edit recipes, calculator, prices","Ubah resepi, kalkulator, harga","编辑食谱、计算、价格"],["New recipe, costs, approvals","Resepi baru, kos, kelulusan","新食谱、成本、批准"],"office.html#recipes/cakes","kitchen kapprove reports view setup"]]],
@@ -1203,6 +1205,70 @@ function allMenu(){ enter(S("Everything","Semua fungsi","全部功能"));
     <p class="sub" style="text-align:center">${T("↗ opens the older page. You stay signed in; press Back to return.","↗ membuka halaman lama. Tekan Back untuk kembali.","↗ 会打开旧页面，按返回键回来。")}</p>`;
   const draw=()=>{ const q=$("#aq").value.trim().toLowerCase(); $("#al").innerHTML=ALL.map(([h,L])=>{ const R=L.filter(x=>mayDo(x[3])&&(!q||(h.join(" ")+" "+x[0].join(" ")+" "+x[1].join(" ")).toLowerCase().includes(q))); return R.length?`<div class="card"><h2 class="s">${T(...h)}</h2>${R.map(x=>{ const u=x[2].startsWith("@")?OLD+x[2].slice(1):x[2]; return `<a class="row" href="${u}"><div class="n"><b>${T(...x[0])}</b><div class="sub">${esc(S(...x[1]))}</div></div><span class="go">${/^#/.test(u)?"›":"↗"}</span></a>`; }).join("")}</div>`:""; }).join("")||`<div class="card">${T("Nothing found. Try another word.","Tiada hasil. Cuba perkataan lain.","找不到，请换个词。")}</div>`; };
   $("#aq").oninput=draw; draw(); }
+/* ---------- Waste now (2 Jan 2027, Alfred: "is not extra. we need them to submit, if not at the end of the day things will get mess up"):
+   a cake thrown away during the day is recorded at once, with a photo, and the closing count is told not to count it again.
+   Same server calls as kitchen.html (hqWasteNowInfo / Add / Undo). ---------- */
+const WRS={"Dropped":["Dropped","Terjatuh","掉落"],"Damaged":["Damaged","Rosak","损坏"],"Expired":["Expired","Tamat tempoh","过期"],"Spoiled":["Spoiled","Basi","变质"],"Melted":["Melted","Cair","融化"],"Sample":["Sample","Sampel","试吃"],"Staff meal":["Staff meal","Makanan staf","员工餐"],"Other":["Other","Lain-lain","其他"]};
+const wrT=x=>WRS[x]?T(...WRS[x]):esc(x);
+const wLine=e=>`${e.qty} × ${esc(pname(e.productId))} · ${dot(e.colour)}${esc(colN(e.colour))} · ${esc(WRS[e.reason]?S(...WRS[e.reason]):e.reason)} · ${tm(e.at)}${e.by?" · "+esc(first(e.by)):""}`;
+const wasteNote=L=>L&&L.length?`<div class="al"><b>${T("Already thrown away today. Do not count them again.","Sudah dibuang hari ini. Jangan kira lagi.","今天已报废的，不要再算。")}</b><div style="margin-top:6px">${L.map(wLine).join("<br>")}</div></div>`:"";
+/* the list comes from Apps Script (a few seconds), quietly, and is kept for a minute */
+let WNC=null, WNP=null; const wnSet=i=>{ WNC={d:i.date,L:(i.entries||[]).filter(e=>e&&!e.gone),at:Date.now()}; wnShow(); return WNC; };
+function wnLoad(){ if(WNC&&Date.now()-WNC.at<60000) return Promise.resolve(WNC); return WNP||(WNP=save("hqWasteNowInfo").then(wnSet).finally(()=>{ WNP=null; })); }
+function wnShow(){ if(!WNC) return; const a=$("#wnc"), b=$("#wnn"), n=WNC.L.reduce((s,e)=>s+(+e.qty||0),0); if(a) a.textContent=WNC.d===tdyK()&&n?n+" "+S("recorded today","direkod hari ini","今天已记录"):""; if(b&&WNC.d===tdyK()) b.innerHTML=wasteNote(WNC.L); }
+function wasteForm(){
+  const Q={info:null,pid:"",col:"",qty:1,reason:"",note:"",photo:"",overOk:null,overWhy:"",tok:nonce(),busy:false,hold:false,ok:"",err:""}; let saved=false;
+  const w=sheet(`<div id="wst"></div>`), box=w.querySelector("#wst"), q=s=>box.querySelector(s), x=w.querySelector("[data-x]"); w.id="wstw";
+  const done=()=>{ if(Q.busy) return; w.remove(); wnShow(); };
+  x.onclick=done; w.onclick=e=>{ if(e.target===w) done(); };
+  const had=(pid,col)=>{ const I=Q.info, f=z=>z.productId===pid&&(!col||z.colour===col), sm=L=>(L||[]).filter(f).reduce((a,z)=>a+(+z.qty||0),0); return Math.max(0,sm(I.stock)-sm(I.entries)); };
+  const chip=(at,v,on,h)=>`<button type="button" class="${on?"":"ghost"}" ${at}="${esc(v)}" aria-pressed="${on}" style="min-height:44px;padding:6px 14px;font-size:15px">${h}</button>`;
+  const keep=()=>{ const a=q("#wsn"), b=q("#wsw"), c=q("#wsq"); if(a) Q.note=a.value; if(b) Q.overWhy=b.value; if(c) Q.qty=c.value; };
+  const over=()=>{ const n=+Q.qty||0, h=had(Q.pid,Q.col); return Q.col&&n>h?`<div class="al">${T("The display had "+h+" this morning, not "+n+". Is "+n+" right?","Paparan ada "+h+" pagi ini, bukan "+n+". Betulkah "+n+"?","展示柜早上只有 "+h+" 个，不是 "+n+" 个。"+n+" 对吗？")}</div><div class="two">${chip("data-ov","0",Q.overOk===false,T("No, let me fix it","Tidak, saya betulkan","不对，我来改"))}${chip("data-ov","1",Q.overOk===true,T("Yes, it is right","Ya, betul","对"))}</div>${Q.overOk?`<label style="display:block;margin-top:8px" for="wsw">${T("Why more than the display had?","Kenapa lebih daripada paparan?","为什么比展示柜多？")}</label><input id="wsw" type="text" value="${esc(Q.overWhy)}">`:""}`:""; };
+  const draw=()=>{ const I=Q.info, top=w.firstElementChild.scrollTop;
+    const head=`<h2>${T("Waste now","Buang sekarang","现在报废")}</h2><div class="sub">${T("Record the cake, then throw it away. It is added to tonight's waste.","Rekod kek, kemudian buang. Ditambah ke buangan malam ini.","先记录再丢弃，会加到今晚的报废。")}</div>`;
+    if(!I){ box.innerHTML=head+(Q.err?`<p class="err">${esc(Q.err)}</p><p><button data-again class="w">${T("Try again","Cuba lagi","再试一次")}</button></p>`:`<div class="skel" style="margin-top:12px"></div>`); if(Q.err) q("[data-again]").onclick=info; return; }
+    const act=CAT&&CAT.products?CAT.products.filter(p=>p.active!==false):[], ids=[...new Set((I.stock||[]).map(z=>z.productId))], main=act.filter(p=>ids.includes(p.id)), rest=act.filter(p=>!ids.includes(p.id));
+    const chips=L=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${L.map(p=>chip("data-p",p.id,Q.pid===p.id,esc(p.name)+(ids.includes(p.id)?` <span style="opacity:.7">${had(p.id)}</span>`:""))).join("")}</div>`;
+    box.innerHTML=head+`${I.moved?`<div class="al">${T("Tonight's count is already sent, so this goes on tomorrow's count.","Kiraan malam ini sudah dihantar, jadi ini masuk kiraan esok.","今晚盘点已提交，这会算到明天。")}</div>`:""}
+      ${(I.entries||[]).length?`<h3>${T("Recorded today","Direkod hari ini","今天已记录")}</h3>${I.entries.map(e=>`<div class="row"><div class="n"><b>${e.qty} × ${esc(pname(e.productId))}</b><div class="sub">${dot(e.colour)}${esc(colN(e.colour))} · ${esc(WRS[e.reason]?S(...WRS[e.reason]):e.reason)}${e.note?" · "+esc(e.note):""} · ${esc(first(e.by))} ${tm(e.at)}</div></div><button type="button" class="ghost" data-u="${esc(e.id)}" style="min-height:40px;padding:4px 12px;font-size:14px" ${Q.busy?"disabled":""}>${T("Undo","Batal","撤销")}</button></div>`).join("")}`:""}
+      <h3>${T("1. Which cake?","Kek apa?","哪种蛋糕？")}</h3>${main.length?chips(main):""}
+      ${rest.length?(main.length?`<details ${rest.some(p=>p.id===Q.pid)?"open":""}><summary style="cursor:pointer;padding:12px 0 4px;font-weight:600;color:var(--accent)">${T("Another cake","Kek lain","其他蛋糕")}</summary>${chips(rest)}</details>`:chips(rest)):""}
+      ${Q.pid?`<h3>${T("2. Sticker colour on the cake","Warna pelekat kek","蛋糕上的贴纸颜色")}</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${COLOURS.map(c=>chip("data-c",c,Q.col===c,`${dot(c)}${esc(colN(c))} ${esc(colDay(c))}${had(Q.pid,c)?` <span style="opacity:.7">${had(Q.pid,c)}</span>`:""}`)).join("")}</div>`:""}
+      ${Q.col?`<h3>${T("3. How many?","Berapa?","几个？")}</h3><div class="stp"><button type="button" class="ghost" data-n="-1" aria-label="minus">−</button><input id="wsq" type="number" inputmode="numeric" min="1" max="50" aria-label="How many" value="${esc(Q.qty)}" ${Q.hold?"readonly":""}><button type="button" class="ghost" data-n="1" aria-label="plus">+</button></div><div id="wov">${over()}</div>
+      <h3>${T("4. Why?","Kenapa?","原因？")}</h3><div style="display:flex;flex-wrap:wrap;gap:8px">${(I.reasons||Object.keys(WRS)).map(r=>chip("data-r",r,Q.reason===r,wrT(r))).join("")}</div>
+      <label style="display:block;margin-top:10px" for="wsn">${Q.reason==="Other"?T("What happened? (needed)","Apa yang berlaku? (perlu)","发生了什么？（必填）"):T("Note (optional)","Nota (jika ada)","备注（可不填）")}</label><input id="wsn" type="text" value="${esc(Q.note)}">
+      <h3>${T("5. Photo of the cake","Gambar kek","蛋糕照片")}</h3><label class="btn ghost w" style="cursor:pointer">${Q.photo?`<img src="${Q.photo}" alt="" style="height:56px;border-radius:10px;margin-right:10px;vertical-align:middle">`:""}${Q.photo?T("Done. Tap to take it again","Siap. Tekan untuk ambil semula","已拍。点击重拍"):T("Take a photo before you throw it away","Ambil gambar sebelum buang","丢弃前先拍照")}<input id="wsp" type="file" accept="image/*" capture="environment" hidden></label>
+      <p><button id="wsave" class="w" ${Q.busy?"disabled":""}>${Q.busy?T("Saving…","Menyimpan…","保存中…"):T("Save waste","Simpan buangan","保存报废")}</button></p>`:""}
+      <div role="status">${Q.err?`<p class="err">${esc(Q.err)}</p>`:Q.ok?`<p><span class="pill ok">✓ ${esc(Q.ok)}</span></p>`:""}</div>`;
+    w.firstElementChild.scrollTop=top;
+    const each=(s,f)=>box.querySelectorAll(s).forEach(b=>b.onclick=()=>{ if(!Q.busy&&!Q.hold){ keep(); Q.err=""; f(b.dataset); draw(); } });
+    each("[data-p]",z=>{ if(Q.pid!==z.p){ Q.pid=z.p; const cs=(I.stock||[]).filter(s=>s.productId===z.p&&had(z.p,s.colour)>0); Q.col=cs.length===1?cs[0].colour:""; Q.qty=1; Q.ok=""; Q.overOk=null; } });
+    each("[data-c]",z=>{ Q.col=z.c; Q.overOk=null; }); each("[data-n]",z=>{ Q.qty=Math.max(1,Math.min(50,(+Q.qty||0)+ +z.n)); Q.overOk=null; });
+    each("[data-r]",z=>{ Q.reason=z.r; }); each("[data-ov]",z=>{ Q.overOk=z.ov==="1"; });
+    box.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>undo(b.dataset.u));
+    if(q("#wsq")) q("#wsq").onchange=()=>{ keep(); Q.overOk=null; draw(); };
+    if(q("#wsp")) q("#wsp").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; keep(); try{ Q.photo=await shrinkImg(f); Q.err=""; }catch(z){ Q.err=P("That photo could not be read. Take it again.","Gambar tidak dapat dibaca. Ambil semula.","照片无法读取，请重拍。"); } draw(); };
+    if(q("#wsave")) q("#wsave").onclick=go; };
+  const info=async()=>{ Q.err=""; draw(); try{ Q.info=await save("hqWasteNowInfo"); wnSet(Q.info); }catch(e){ if(e.message==="signin"){ w.remove(); return; } Q.err=errT(e.message); } draw(); };
+  const go=async()=>{ if(Q.busy) return; keep(); const n=Number(Q.qty), h=had(Q.pid,Q.col), no=m=>{ Q.err=m; draw(); };
+    if(!Number.isInteger(n)||n<1||n>50) return no(P("Type how many cakes, 1 to 50.","Taip berapa kek, 1 hingga 50.","请输入数量，1 到 50。"));
+    if(n>h&&Q.overOk!==true) return no(P("Fix the number, or tap Yes, it is right.","Betulkan nombor, atau tekan Ya, betul.","请修改数量，或点“对”。"));
+    if(n>h&&Q.overWhy.trim().length<3) return no(P("Write why it is more than the display had.","Tulis kenapa lebih daripada paparan.","请写为什么比展示柜多。"));
+    if(!Q.reason) return no(P("Tap why the cake is thrown away.","Tekan sebab kek dibuang.","请选择报废原因。"));
+    if(Q.reason==="Other"&&Q.note.trim().length<3) return no(P("Write what happened.","Tulis apa yang berlaku.","请写发生了什么。"));
+    if(!Q.photo) return no(P("Take a photo of the cake first.","Ambil gambar kek dahulu.","请先拍蛋糕照片。"));
+    Q.busy=true; Q.err=Q.ok=""; draw();
+    /* the same Q.tok goes again after a lost signal, so a second press never saves twice */
+    try{ const r=await save("hqWasteNowAdd",{productId:Q.pid,colour:Q.col,qty:n,reason:Q.reason,note:Q.note.trim(),photo:Q.photo,over:n>h?Q.overWhy.trim():"",token:Q.tok});
+      Object.assign(Q.info,{entries:r.entries,date:r.date,moved:r.moved}); wnSet(Q.info); saved=true; jDrop(); const nm=pname(Q.pid);
+      Object.assign(Q,{pid:"",col:"",qty:1,reason:"",note:"",photo:"",overOk:null,overWhy:"",tok:nonce(),hold:false,ok:`${S("Saved","Disimpan","已保存")}: ${n} × ${nm}. ${S("You can throw it away now.","Boleh buang sekarang.","现在可以丢弃了。")}`}); }
+    catch(e){ if(e.message!=="signin") Q.err=errT(e.message); Q.hold=!!e.net; if(e.net){ saved=true; Q.err=P("No signal. Press Save again: it will not be saved twice.","Tiada isyarat. Tekan Simpan sekali lagi, tidak akan disimpan dua kali.","没有信号。请再按一次保存，不会重复。"); } }
+    Q.busy=false; draw(); };
+  const undo=async id=>{ if(Q.busy) return; if(await ask(["Remove this waste record?","Buang rekod ini?","删除这条报废记录？"],["Yes, remove it","Ya, buang","是，删除"],["No, keep it","Tidak, simpan","不，保留"])===2) return; Q.busy=true; Q.err=Q.ok=""; draw();
+    try{ const r=await save("hqWasteNowUndo",Q.info.date,id); Q.info.entries=r.entries; wnSet(Q.info); saved=true; jDrop(); Q.ok=S("Removed","Dibuang","已移除"); }catch(z){ if(z.message!=="signin") Q.err=errT(z.message); }
+    Q.busy=false; draw(); };
+  info(); }
 function bills(){
   const V=enter(S("Weekly bills","Bil mingguan","每周账单"),{wide:true}); if(ME&&!ME.office){ location.replace("#prep"); return; }
   load("billsWeeks",{},d=>{
@@ -1292,7 +1358,7 @@ let MAT=0;
 async function meLoad(cur){ if(!ME) ME=cached("me",{}); if(!CAT) CAT=cached("catalog",{});
   if(Date.now()-MAT<600000&&ME&&CAT) return; MAT=Date.now(); catP().catch(()=>{});
   try{ const m=await api("me",{}), was=!!(ME&&ME.office); ME=m; if(was!==!!m.office){ navDraw(cur); if(!m.office&&/^#bills/.test(location.hash)) location.hash="#prep"; } setTimeout(fmPull,8000); }catch(e){ MAT=0; } }
-function signOut(){ if(!LIVE) LS.del("play:"+K); dropSession(); forget(); MAT=0; LS.del("ca3.who."+ENV); MQ=[]; LS.del(KM); signin(); }
+function signOut(){ WNC=null; if(!LIVE) LS.del("play:"+K); dropSession(); forget(); MAT=0; LS.del("ca3.who."+ENV); MQ=[]; LS.del(KM); signin(); }
 function account(){ const n=(session()||{}).name||"";
   const w=sheet(`<h2>${T("Signed in as "+first(n),"Log masuk sebagai "+first(n),"已登录 "+first(n))}</h2>
     <h3>${T("Language","Bahasa","语言")}</h3>${langH()}
@@ -1309,7 +1375,7 @@ function route(){
   const cur=p==="job"?jobHome(rest[1]):p==="calendar"?"more":p;
   if(!ME) ME=cached("me",{}); navDraw(cur);
   const ac=$("#acct"); ac.hidden=false; ac.textContent=first((session()||{}).name).slice(0,1)||"?"; ac.onclick=account; const ab=$("#allb"); ab.hidden=false; ab.onclick=()=>{ location.hash="#all"; };
-  const go={today,prep:()=>prep(),delivery:()=>delivery(),hq:()=>hq(),outlets:()=>outlets(rest[0],rest[1]),more,job:()=>job(rest[0],rest[1]),recipes:()=>recipes(rest[0],arg(1),rest[2]),calendar,bills,all:()=>allMenu(),remind:()=>remind()}[p]||prep;
+  const go={today,prep:()=>prep(),delivery:()=>delivery(),hq:()=>hq(),outlets:()=>outlets(rest[0],rest[1]),more,job:()=>{ job(rest[0],rest[1]); if(rest[0]==="closing"&&rest[1]==="count") wnLoad().catch(()=>{}); },recipes:()=>recipes(rest[0],arg(1),rest[2]),calendar,bills,all:()=>allMenu(),remind:()=>remind()}[p]||prep;
   $("#who").textContent=whoLine(); window.scrollTo(0,0);
   try{ go(); }catch(e){ mon("js","screen "+p,e.message+" "+String(e.stack||"").split("\n")[1]); $("#main").innerHTML=`<div class="card"><p class="err">${esc(errT("Something went wrong"))}</p><div class="bts"><button id="again" class="w">${T("Try again","Cuba lagi","再试一次")}</button><a class="btn ghost w" href="${OLD}">${T("Open the previous app","Buka aplikasi lama","打开旧版应用")}</a></div></div>`; $("#again").onclick=route; }
   meLoad(cur); warm();
